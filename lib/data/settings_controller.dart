@@ -11,21 +11,16 @@ const bool kShowIntroEveryLaunch = false;
 /// Defaults: Filipino and light mode.
 /// Only the username is synced to the cloud; language and theme stay per device.
 class SettingsController extends ChangeNotifier {
-  SettingsController(this._box) {
+  SettingsController(this._box, {Box<dynamic>? profileBox})
+    : _profileBox = profileBox ?? _box {
     final lang = _box.get(_kLanguage);
     if (lang == 'fil' || lang == 'en') _language = lang as String;
 
     _themeMode = _box.get(_kTheme) == 'dark' ? ThemeMode.dark : ThemeMode.light;
 
-    final name = _box.get(_kUsername);
-    if (name is String && name.trim().isNotEmpty) _username = name;
-
-    final at = _box.get(_kUsernameAt);
-    if (at is int) _usernameAt = at;
-
     _introSeen = _box.get(_kIntroSeen) == true;
     _spinHintSeen = _box.get(_kSpinHintSeen) == true;
-    _showOnLeaderboard = _box.get(_kShowOnLeaderboard) == true;
+    _loadProfileSettings();
     final fontSize = _box.get(_kReaderFontSize);
     if (fontSize is num && fontSize.isFinite) {
       _readerFontSize = _fontStep(fontSize.toDouble());
@@ -43,6 +38,7 @@ class SettingsController extends ChangeNotifier {
   static const readerFontSizes = <double>[16, 18, 20, 22, 24];
 
   final Box<dynamic> _box;
+  Box<dynamic> _profileBox;
 
   String _language = 'fil';
   ThemeMode _themeMode = ThemeMode.light;
@@ -60,6 +56,23 @@ class SettingsController extends ChangeNotifier {
   static double _fontStep(double value) => readerFontSizes.reduce(
     (a, b) => (value - a).abs() <= (value - b).abs() ? a : b,
   );
+
+  void _loadProfileSettings() {
+    final name = _profileBox.get(_kUsername);
+    _username = name is String && name.trim().isNotEmpty ? name : null;
+    final at = _profileBox.get(_kUsernameAt);
+    _usernameAt = at is int && at >= 0 ? at : 0;
+    _showOnLeaderboard = _profileBox.get(_kShowOnLeaderboard) == true;
+  }
+
+  /// Switches to an account-owned box without copying or deleting another
+  /// account's profile preferences.
+  void switchProfileBox(Box<dynamic> profileBox) {
+    if (identical(_profileBox, profileBox)) return;
+    _profileBox = profileBox;
+    _loadProfileSettings();
+    notifyListeners();
+  }
 
   void setReaderFontSize(double value) {
     if (!value.isFinite) return;
@@ -106,8 +119,8 @@ class SettingsController extends ChangeNotifier {
     if (trimmed.length < 2 || trimmed.length > 20) return false;
     _username = trimmed;
     _usernameAt = DateTime.now().millisecondsSinceEpoch;
-    _box.put(_kUsername, trimmed);
-    _box.put(_kUsernameAt, _usernameAt);
+    _profileBox.put(_kUsername, trimmed);
+    _profileBox.put(_kUsernameAt, _usernameAt);
     notifyListeners();
     return true;
   }
@@ -117,16 +130,16 @@ class SettingsController extends ChangeNotifier {
     if (_username != null && at <= _usernameAt) return;
     _username = name;
     _usernameAt = at;
-    _box.put(_kUsername, name);
-    _box.put(_kUsernameAt, at);
+    _profileBox.put(_kUsername, name);
+    _profileBox.put(_kUsernameAt, at);
     notifyListeners();
   }
 
   void clearUsername() {
     _username = null;
     _usernameAt = 0;
-    _box.delete(_kUsername);
-    _box.delete(_kUsernameAt);
+    _profileBox.delete(_kUsername);
+    _profileBox.delete(_kUsernameAt);
     notifyListeners();
   }
 
@@ -150,7 +163,7 @@ class SettingsController extends ChangeNotifier {
   void setShowOnLeaderboard(bool value) {
     if (_showOnLeaderboard == value) return;
     _showOnLeaderboard = value;
-    _box.put(_kShowOnLeaderboard, value);
+    _profileBox.put(_kShowOnLeaderboard, value);
     notifyListeners();
   }
 }

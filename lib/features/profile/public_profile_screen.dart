@@ -32,7 +32,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
   }
 
   void _load() {
-    _profile = (widget.cloud ?? CloudRepository()).fetchPublicProfile(
+    _profile = (widget.cloud ?? CloudRepository.disabled()).fetchPublicProfile(
       widget.uid,
     );
   }

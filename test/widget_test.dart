@@ -4,35 +4,47 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:bible_track/data/account_controller.dart';
+import 'package:bible_track/data/battle_repository.dart';
 import 'package:bible_track/data/auth_service.dart';
+import 'package:bible_track/data/supabase_config.dart';
 import 'package:bible_track/data/cloud_repository.dart';
 import 'package:bible_track/data/progress_controller.dart';
 import 'package:bible_track/data/quiz_repository.dart';
 import 'package:bible_track/data/settings_controller.dart';
 import 'package:bible_track/data/sync_merge.dart';
-import 'package:bible_track/features/auth/login_screen.dart';
+import 'package:bible_track/features/home/home_shell.dart';
 import 'package:bible_track/main.dart';
 import 'package:bible_track/settings_scope.dart';
 import 'package:bible_track/theme/app_theme.dart';
 import 'package:bible_track/widgets/app_header.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
-/// Stand-in for AuthService: nobody is logged in, and Firebase is never touched.
+/// Stand-in for AuthService: nobody is logged in.
 class FakeAuthService implements AuthService {
+  @override
+  SupabaseConfig get config =>
+      const SupabaseConfig(url: '', publishableKey: '');
+
+  @override
+  AuthAvailability get availability => AuthAvailability.unconfigured;
+
+  @override
+  bool get isConfigured => false;
+
   @override
   Future<void> init() async {}
 
   @override
-  Stream<User?> get authChanges => Stream<User?>.value(null);
+  Stream<AuthIdentity?> get authChanges => Stream<AuthIdentity?>.value(null);
 
   @override
-  User? get currentUser => null;
+  AuthIdentity? get currentUser => null;
 
   @override
-  Future<SignInResult> signInWithGoogle() async => SignInResult.cancelled;
+  Future<SignInResult> signInWithGoogle({bool selectAccount = false}) async =>
+      SignInResult.cancelled;
 
   @override
   Future<SignInResult> switchAccount() async => SignInResult.cancelled;
@@ -41,8 +53,16 @@ class FakeAuthService implements AuthService {
   Future<void> signOut() async {}
 }
 
-/// Stand-in for CloudRepository: nothing is read from or written to Firestore.
+/// Stand-in for CloudRepository: no remote data is read or written.
 class FakeCloudRepository implements CloudRepository {
+  @override
+  String? get currentUserId => null;
+
+  @override
+  Future<Map<String, dynamic>?> fetchPrivateProfile() async => null;
+
+  @override
+  Future<bool> setLeaderboardOptIn(bool value) async => value;
   @override
   Future<PublicProfile?> fetchPublicProfile(String uid) async => null;
 
@@ -136,12 +156,13 @@ void main() {
     settings.dispose();
   });
 
-  testWidgets('app builds and shows the login screen when signed out', (
+  testWidgets('app opens the offline library as a guest when signed out', (
     tester,
   ) async {
     // Keep widget tests independent of file I/O under the fake clock.
     final progressBox = await Hive.openBox('progress', bytes: Uint8List(0));
     final settingsBox = await Hive.openBox('settings', bytes: Uint8List(0));
+    await settingsBox.put('introSeen', true);
     final accountBox = await Hive.openBox('account', bytes: Uint8List(0));
 
     final progress = ProgressController(progressBox);
@@ -163,12 +184,14 @@ void main() {
         account: account,
         cloud: cloud,
         quizRepo: QuizRepository(),
+        battleRepository: const DisabledBattleRepository(),
       ),
     );
     await tester.pumpAndSettle();
 
     expect(find.byType(BibleTrackApp), findsOneWidget);
-    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byType(HomeShell), findsOneWidget);
+    expect(account.phase, AuthPhase.guest);
 
     // Remove the app first, then dispose the controller.
     await tester.pumpWidget(const SizedBox.shrink());

@@ -84,7 +84,7 @@ void main() {
   );
 
   testWidgets(
-    'two tabs preserve section and header spin opens a backable spinner',
+    'home tabs preserve section and header spin opens a backable spinner',
     (tester) async {
       libraryPhone(tester);
       await tester.pumpWidget(fixture.app());
@@ -93,7 +93,7 @@ void main() {
         tester
             .widget<FloatingPillNav>(find.byType(FloatingPillNav))
             .destinations,
-        hasLength(2),
+        hasLength(3),
       );
       expect(nav('Paikot'), findsNothing);
       expect(find.byType(SpinWheelIcon), findsOneWidget);
@@ -129,7 +129,7 @@ void main() {
       semantics.dispose();
       await tester.tap(find.text('Bagong Tipan'));
       await tester.pumpAndSettle();
-      for (final label in ['Ranggo']) {
+      for (final label in ['Ranggo', 'Labanan']) {
         await tester.tap(nav(label));
         await tester.pumpAndSettle();
         expect(spin, findsNothing);

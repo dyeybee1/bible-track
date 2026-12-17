@@ -21,7 +21,6 @@ import 'package:bible_track/l10n/strings.dart';
 import 'package:bible_track/settings_scope.dart';
 import 'package:bible_track/theme/app_theme.dart';
 import 'package:bible_track/widgets/profile_access.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -46,7 +45,7 @@ class _DepthObserver extends NavigatorObserver {
 
 class _Auth implements AuthService {
   @override
-  User? get currentUser => null;
+  AuthIdentity? get currentUser => null;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

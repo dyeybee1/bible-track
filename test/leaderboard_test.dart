@@ -13,6 +13,12 @@ import 'dart:io';
 // ---------------------------------------------------------------------------
 
 class _FakeCloud implements CloudRepository {
+  @override
+  String? get currentUserId => null;
+  @override
+  Future<Map<String, dynamic>?> fetchPrivateProfile() async => null;
+  @override
+  Future<bool> setLeaderboardOptIn(bool value) async => value;
   final List<Map<String, dynamic>> board;
   final int? ownRank;
 
@@ -54,6 +60,12 @@ class _FakeCloud implements CloudRepository {
 }
 
 class _ErrorCloud implements CloudRepository {
+  @override
+  String? get currentUserId => null;
+  @override
+  Future<Map<String, dynamic>?> fetchPrivateProfile() async => null;
+  @override
+  Future<bool> setLeaderboardOptIn(bool value) async => value;
   @override
   Future<PublicProfile?> fetchPublicProfile(String uid) async => null;
 

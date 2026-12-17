@@ -178,13 +178,10 @@ void main() {
     expect(merged.completedEver, {'gen', 'exo'}); // union, not reset
   });
 
-  test(
-    'completedEver defaults to empty when field is absent in Firestore doc',
-    () {
-      final state = SyncState.fromMap({'cycle': 0, 'books': {}});
-      expect(state.completedEver, isEmpty);
-    },
-  );
+  test('completedEver defaults to empty when omitted from stored state', () {
+    final state = SyncState.fromMap({'cycle': 0, 'books': {}});
+    expect(state.completedEver, isEmpty);
+  });
 
   test('maxStarsEver takes the higher maximum in either merge direction', () {
     const local = SyncState(cycle: 0, books: {}, maxStarsEver: 500);

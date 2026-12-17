@@ -1,1 +1,1 @@
-enum SyncStatus { idle, syncing, synced, failed }
+enum SyncStatus { idle, syncing, synced, failed, offline }

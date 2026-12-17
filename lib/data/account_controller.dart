@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -8,280 +7,387 @@ import '../models/sync_status.dart';
 import 'auth_service.dart';
 import 'cloud_repository.dart';
 import 'progress_controller.dart';
+import 'reading_progress_repository.dart';
 import 'settings_controller.dart';
-import 'sync_merge.dart';
+import 'network_recovery_stub.dart'
+    if (dart.library.html) 'network_recovery_web.dart';
 
-enum AuthPhase { loading, signedOut, needsUsername, ready }
+enum AuthPhase { loading, signedOut, guest, needsUsername, ready }
 
-/// Knows who is logged in and keeps this phone and the cloud in sync.
-///
-/// The phone is always the main copy: the app works offline and saves to Hive
-/// first. The cloud sync runs in the background a few seconds after a change,
-/// when the app opens, and when it comes back to the foreground.
+typedef AccountStorageResolver =
+    Future<({Box<dynamic> progress, Box<dynamic> profile})> Function(
+      String scope,
+    );
+
+/// Holds the active Supabase identity and selects local state by account UUID.
+/// Selects an isolated local partition and synchronizes authenticated progress.
 class AccountController extends ChangeNotifier with WidgetsBindingObserver {
   AccountController({
-    required this._auth,
-    required this._cloud,
-    required this._progress,
-    required this._settings,
-    required this._box,
-  });
-
-  static const String _kUid = 'uid';
+    required AuthService auth,
+    required ProgressController progress,
+    required SettingsController settings,
+    this.cloud,
+    ReadingProgressRepository? readingRepository,
+    Box<dynamic>? box,
+    AccountStorageResolver? storageResolver,
+  }) : _legacyAccountBox = box,
+       // Public constructor parameter names preserve the established API.
+       // ignore: prefer_initializing_formals
+       _readingRepository = readingRepository,
+       // ignore: prefer_initializing_formals
+       _auth = auth,
+       // ignore: prefer_initializing_formals
+       _progress = progress,
+       // ignore: prefer_initializing_formals
+       _settings = settings,
+       // ignore: prefer_initializing_formals
+       _storageResolver = storageResolver {
+    _progress.addListener(_onProgressChanged);
+  }
 
   final AuthService _auth;
-  final CloudRepository _cloud;
   final ProgressController _progress;
   final SettingsController _settings;
-  final Box<dynamic> _box;
+  final CloudRepository? cloud;
+  final Box<dynamic>? _legacyAccountBox;
+  final AccountStorageResolver? _storageResolver;
+  ReadingProgressRepository? _readingRepository;
 
   AuthPhase _phase = AuthPhase.loading;
-  SyncStatus _syncStatus = SyncStatus.idle;
+  SyncStatus _syncStatus = SyncStatus.offline;
   bool _signingIn = false;
   bool _signInFailed = false;
-
-  bool _syncing = false;
-  bool _syncAgain = false;
-  bool _applying = false; // true while we ourselves change local data
-  int _knownUsernameAt = 0;
-  bool _knownShowOnLeaderboard = false;
   int _handleToken = 0;
-
-  Timer? _debounce;
-  Timer? _retry;
-  StreamSubscription<User?>? _sub;
+  int _privacyRequest = 0;
+  Future<void> _privacyQueue = Future<void>.value();
+  String? _activeScope;
+  AuthIdentity? _user;
+  StreamSubscription<AuthIdentity?>? _sub;
+  Timer? _syncDebounce;
+  int _syncRetryCount = 0;
+  bool _syncInFlight = false;
+  final NetworkRecoveryListener _networkRecovery = NetworkRecoveryListener();
+  StreamSubscription<void>? _networkSubscription;
 
   AuthPhase get phase => _phase;
   SyncStatus get syncStatus => _syncStatus;
   bool get signingIn => _signingIn;
   bool get signInFailed => _signInFailed;
-  User? get user => _auth.currentUser;
-
-  /// True when there may be changes that are not in the cloud yet.
-  bool get hasUnsyncedChanges =>
-      _syncing ||
-      _syncStatus == SyncStatus.failed ||
-      (_debounce?.isActive ?? false);
-
-  // ------------------------------------------------------------ startup
+  AuthIdentity? get user => _user;
+  bool get hasUnsyncedChanges => _progress.hasPendingCloudSync;
+  bool get isGuest => _user == null;
 
   Future<void> start() async {
-    try {
-      await _auth.init();
-    } catch (_) {
-      // Sign-in will report the problem when the user tries it.
-    }
-    _knownUsernameAt = _settings.usernameUpdatedAt;
-    _knownShowOnLeaderboard = _settings.showOnLeaderboard;
     WidgetsBinding.instance.addObserver(this);
-    _progress.addListener(_onLocalChange);
-    _settings.addListener(_onSettingsChange);
-    _sub = _auth.authChanges.listen(_handleUser);
+    _networkSubscription = _networkRecovery.online.listen((_) {
+      if (_user != null) unawaited(syncNow());
+    });
+    // Read the old box only to make clear it is deliberately not an identity
+    // authority. In particular, a Firebase UID never selects a new partition.
+    assert(_legacyAccountBox == null || _legacyAccountBox.isOpen);
+    await _auth.init();
+    await _activate(_auth.currentUser);
+    _sub = _auth.authChanges.listen(
+      (user) => unawaited(_activate(user)),
+      onError: (Object _) {
+        _signInFailed = true;
+        notifyListeners();
+      },
+    );
   }
 
   @override
   void dispose() {
+    _handleToken++;
     WidgetsBinding.instance.removeObserver(this);
-    _progress.removeListener(_onLocalChange);
-    _settings.removeListener(_onSettingsChange);
+    _syncDebounce?.cancel();
+    _networkSubscription?.cancel();
+    _networkRecovery.dispose();
+    _progress.removeListener(_onProgressChanged);
     _sub?.cancel();
-    _debounce?.cancel();
-    _retry?.cancel();
     super.dispose();
+  }
+
+  Future<void> _activate(AuthIdentity? user) async {
+    _privacyRequest++;
+    final token = ++_handleToken;
+    final scope = user == null ? 'guest' : _scopeFor(user.uid);
+    if (scope == null) {
+      _signInFailed = true;
+      if (_user == null) _phase = AuthPhase.guest;
+      notifyListeners();
+      return;
+    }
+    if (_activeScope == scope) {
+      _user = user;
+      _phase = user == null
+          ? AuthPhase.guest
+          : (_settings.username == null
+                ? AuthPhase.needsUsername
+                : AuthPhase.ready);
+      notifyListeners();
+      if (user != null) unawaited(syncNow());
+      return;
+    }
+
+    _phase = AuthPhase.loading;
+    _signInFailed = false;
+    _syncRetryCount = 0;
+    notifyListeners();
+
+    final resolver = _storageResolver;
+    if (resolver != null) {
+      try {
+        final storage = await resolver(scope);
+        if (token != _handleToken) return;
+        _progress.switchBox(storage.progress);
+        _settings.switchProfileBox(storage.profile);
+      } catch (_) {
+        if (token != _handleToken) return;
+        _signInFailed = true;
+        _phase = _user == null ? AuthPhase.guest : AuthPhase.ready;
+        notifyListeners();
+        return;
+      }
+    }
+
+    if (token != _handleToken) return;
+    _activeScope = scope;
+    _user = user;
+    _syncStatus = SyncStatus.offline;
+    _phase = user == null
+        ? AuthPhase.guest
+        : (_settings.username == null
+              ? AuthPhase.needsUsername
+              : AuthPhase.ready);
+    notifyListeners();
+    if (user != null) {
+      unawaited(_loadCloudProfile(token, user.uid));
+      _progress.setPendingCloudSync(true); // also fetch cloud state on restore
+      unawaited(syncNow());
+    } else {
+      _progress.setPendingCloudSync(false);
+    }
+  }
+
+  Future<void> _loadCloudProfile(int token, String uid) async {
+    final cloud = this.cloud;
+    if (cloud == null) return;
+    try {
+      final profile = await cloud.fetchPrivateProfile();
+      if (token != _handleToken ||
+          _user?.uid != uid ||
+          cloud.currentUserId != uid) {
+        return;
+      }
+      final optIn = profile?['leaderboard_opt_in'];
+      if (optIn is bool) _settings.setShowOnLeaderboard(optIn);
+    } catch (_) {
+      // Preserve the account-scoped local preference when the server is offline.
+    }
+  }
+
+  /// Reflects a privacy change locally only after the active account's latest
+  /// server request has acknowledged it.
+  Future<bool> setLeaderboardOptIn(bool value) async {
+    final cloud = this.cloud;
+    final uid = _user?.uid;
+    if (cloud == null || uid == null || cloud.currentUserId != uid) {
+      return false;
+    }
+    final request = ++_privacyRequest;
+    final result = Completer<bool>();
+    _privacyQueue = _privacyQueue.then((_) async {
+      if (request != _privacyRequest ||
+          _user?.uid != uid ||
+          cloud.currentUserId != uid) {
+        result.complete(false);
+        return;
+      }
+      try {
+        final confirmed = await cloud.setLeaderboardOptIn(value);
+        final current =
+            confirmed == value &&
+            request == _privacyRequest &&
+            _user?.uid == uid &&
+            cloud.currentUserId == uid;
+        if (current) _settings.setShowOnLeaderboard(confirmed);
+        result.complete(current);
+      } catch (_) {
+        result.complete(false);
+      }
+    });
+    return result.future;
+  }
+
+  static String? _scopeFor(String uid) {
+    // Supabase Auth IDs are UUIDs. Reject unexpected values rather than using
+    // arbitrary identifiers as Hive box names.
+    if (!RegExp(
+      r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
+    ).hasMatch(uid)) {
+      return null;
+    }
+    return 'user_${uid.toLowerCase()}';
+  }
+
+  Future<SignInResult> signIn() async {
+    if (_signingIn) return SignInResult.cancelled;
+    _signingIn = true;
+    _signInFailed = false;
+    notifyListeners();
+    SignInResult result;
+    try {
+      result = await _auth.signInWithGoogle();
+    } catch (_) {
+      result = SignInResult.failed;
+    }
+    _signingIn = false;
+    _signInFailed = result == SignInResult.failed;
+    notifyListeners();
+    return result;
+  }
+
+  Future<SignInResult> switchAccount() async {
+    if (_signingIn) return SignInResult.cancelled;
+    _signingIn = true;
+    _signInFailed = false;
+    notifyListeners();
+    SignInResult result;
+    try {
+      result = await _auth.switchAccount();
+    } catch (_) {
+      result = SignInResult.failed;
+    }
+    _signingIn = false;
+    _signInFailed = result == SignInResult.failed;
+    notifyListeners();
+    return result;
+  }
+
+  Future<void> signOut() async {
+    _signInFailed = false;
+    try {
+      await _auth.signOut();
+    } catch (_) {
+      _signInFailed = true;
+      notifyListeners();
+    }
+  }
+
+  /// Guest progress is kept in its own local partition. It is never adopted by
+  /// an authenticated account implicitly.
+  Future<void> continueAsGuest() async {
+    if (_user != null) await signOut();
+  }
+
+  bool submitUsername(String name) {
+    if (!updateUsername(name)) return false;
+    _phase = _user == null ? AuthPhase.guest : AuthPhase.ready;
+    notifyListeners();
+    return true;
+  }
+
+  bool updateUsername(String name) {
+    if (!_settings.setUsername(name)) return false;
+    if (_user != null && _auth.isConfigured && _readingRepository != null) {
+      _progress.setPendingCloudSync(true);
+      _scheduleSync(const Duration(milliseconds: 250));
+    }
+    return true;
+  }
+
+  void attachReadingRepository(ReadingProgressRepository repository) {
+    _readingRepository = repository;
+    if (_user != null) unawaited(syncNow());
+  }
+
+  void _onProgressChanged() {
+    if (_user == null ||
+        _phase == AuthPhase.loading ||
+        _readingRepository == null ||
+        !_auth.isConfigured) {
+      return;
+    }
+    _progress.setPendingCloudSync(true);
+    _scheduleSync(const Duration(milliseconds: 700));
+  }
+
+  void _scheduleSync(Duration delay) {
+    _syncDebounce?.cancel();
+    _syncDebounce = Timer(delay, () => unawaited(syncNow()));
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _scheduleSync(delay: const Duration(seconds: 1));
-    } else if (state == AppLifecycleState.paused) {
-      _debounce?.cancel();
+    if (state == AppLifecycleState.resumed && _user != null) {
       unawaited(syncNow());
     }
   }
 
-  // ------------------------------------------------------------ login state
-
-  Future<void> _handleUser(User? user) async {
-    final token = ++_handleToken;
-
-    if (user == null) {
-      _debounce?.cancel();
-      _retry?.cancel();
-      _setPhase(AuthPhase.signedOut);
-      return;
-    }
-
-    // A different Google account logged in on this phone: the progress that is
-    // here belongs to the other account, so it must not be mixed in.
-    final lastUid = _box.get(_kUid);
-    if (lastUid is String && lastUid != user.uid) {
-      _setPhase(AuthPhase.loading);
-      _applying = true;
-      _progress.wipeLocal();
-      _settings.clearUsername();
-      _applying = false;
-      _knownUsernameAt = _settings.usernameUpdatedAt;
-      _syncStatus = SyncStatus.idle;
-    }
-    await _box.put(_kUid, user.uid);
-
-    // New phone, or first login: look for the username saved in the cloud.
-    if (_settings.username == null) {
-      _setPhase(AuthPhase.loading);
-      try {
-        final remote = await _cloud.fetchState(user.uid);
-        if (token != _handleToken) return;
-        final name = remote.username;
-        if (name != null) {
-          _applying = true;
-          _settings.applyRemoteUsername(name, remote.usernameAt);
-          _applying = false;
-          _knownUsernameAt = _settings.usernameUpdatedAt;
-        }
-      } catch (_) {
-        if (token != _handleToken) return;
-      }
-    }
-
-    _setPhase(
-      _settings.username == null ? AuthPhase.needsUsername : AuthPhase.ready,
-    );
-    if (_phase == AuthPhase.ready) {
-      _scheduleSync(delay: const Duration(milliseconds: 500));
-    }
-  }
-
-  void _setPhase(AuthPhase p) {
-    _phase = p;
-    notifyListeners();
-  }
-
-  Future<void> signIn() async {
-    if (_signingIn) return;
-    _signingIn = true;
-    _signInFailed = false;
-    notifyListeners();
-    final result = await _auth.signInWithGoogle();
-    _signingIn = false;
-    _signInFailed = result == SignInResult.failed;
-    notifyListeners();
-  }
-
-  /// Choose another Google account. Progress of the new account replaces the
-  /// progress on this phone (the old account keeps its copy in the cloud).
-  Future<SignInResult> switchAccount() => _auth.switchAccount();
-
-  Future<void> signOut() => _auth.signOut();
-
-  /// Called by the "what should we call you?" screen. Returns false if invalid.
-  bool submitUsername(String name) {
-    if (!_settings.setUsername(name)) return false;
-    _setPhase(AuthPhase.ready);
-    _scheduleSync();
-    return true;
-  }
-
-  // ------------------------------------------------------------ syncing
-
-  void _onLocalChange() {
-    if (_applying) return;
-    _scheduleSync();
-  }
-
-  void _onSettingsChange() {
-    if (_applying) return;
-    final usernameChanged = _settings.usernameUpdatedAt != _knownUsernameAt;
-    final leaderboardChanged =
-        _settings.showOnLeaderboard != _knownShowOnLeaderboard;
-    if (usernameChanged) {
-      _knownUsernameAt = _settings.usernameUpdatedAt;
-    }
-    if (leaderboardChanged) {
-      _knownShowOnLeaderboard = _settings.showOnLeaderboard;
-    }
-    if (usernameChanged || leaderboardChanged) {
-      _scheduleSync();
-    }
-  }
-
-  void _scheduleSync({Duration delay = const Duration(seconds: 3)}) {
-    if (_phase != AuthPhase.ready) return;
-    _debounce?.cancel();
-    _debounce = Timer(delay, () => unawaited(syncNow()));
-  }
-
-  void _setSyncStatus(SyncStatus s) {
-    _syncStatus = s;
-    notifyListeners();
-  }
-
   Future<void> syncNow() async {
-    final current = _auth.currentUser;
-    if (current == null || _phase != AuthPhase.ready) return;
-    if (_syncing) {
-      _syncAgain = true;
+    final userId = _user?.uid;
+    final repository = _readingRepository;
+    if (userId == null ||
+        _phase == AuthPhase.loading ||
+        repository == null ||
+        !_auth.isConfigured ||
+        repository.currentUserId != userId) {
+      if (_user != null) _syncStatus = SyncStatus.offline;
+      notifyListeners();
+      return;
+    }
+    if (_syncInFlight) {
+      _progress.setPendingCloudSync(true);
       return;
     }
 
-    _syncing = true;
-    _debounce?.cancel();
-    _setSyncStatus(SyncStatus.syncing);
-
+    _syncDebounce?.cancel();
+    _syncInFlight = true;
+    _syncStatus = SyncStatus.syncing;
+    notifyListeners();
+    final localRevision = _progress.syncRevision;
+    final localCycle = _progress.cycle;
     final baseline = _progress.exportRecords();
-    final local = SyncState(
-      cycle: _progress.cycle,
-      books: baseline,
-      username: _settings.username,
-      usernameAt: _settings.usernameUpdatedAt,
-      completedEver: _progress.completedEver,
-      maxStarsEver: _progress.maxStarsEver,
-    );
-    final publicOptIn = _settings.showOnLeaderboard;
-
+    final submitted = _progress.exportSyncState(_settings);
     try {
-      final merged = await _cloud
-          .sync(current.uid, local, showOnLeaderboard: publicOptIn)
-          .timeout(const Duration(seconds: 20));
-
-      _applying = true;
+      final result = await repository.merge(submitted);
+      if (_user?.uid != userId || repository.currentUserId != userId) return;
+      final state = result.state;
+      if (state.username != null) {
+        _settings.applyRemoteUsername(state.username!, state.usernameAt);
+      }
       _progress.applyMerge(
-        merged.cycle,
-        merged.books,
+        state.cycle,
+        state.books,
         baseline,
-        mergedCompletedEver: merged.completedEver,
-        mergedMaxStarsEver: merged.maxStarsEver,
+        mergedCompletedEver: state.completedEver,
+        mergedMaxStarsEver: state.maxStarsEver,
+        baselineCycle: localCycle,
       );
-      final name = merged.username;
-      if (name != null) _settings.applyRemoteUsername(name, merged.usernameAt);
-      _knownUsernameAt = _settings.usernameUpdatedAt;
-      _applying = false;
-
-      _retry?.cancel();
-      _setSyncStatus(SyncStatus.synced);
-
-      // Changes while the transaction was in flight need another snapshot.
-      // Reconcile opt-out immediately if it happened during that transaction.
-      if (publicOptIn != _settings.showOnLeaderboard) {
-        if (!_settings.showOnLeaderboard) {
-          await _cloud.deletePublicProfile(current.uid);
-        }
-        _syncAgain = true;
-      }
-      if (_progress.maxStarsEver > merged.maxStarsEver ||
-          _progress.chaptersReadLifetime != merged.chaptersReadLifetime) {
-        _syncAgain = true;
-      }
+      final hasNewLocalChanges = _progress.syncRevision != localRevision;
+      _progress.setPendingCloudSync(hasNewLocalChanges);
+      _syncRetryCount = 0;
+      _syncStatus = hasNewLocalChanges ? SyncStatus.idle : SyncStatus.synced;
+      notifyListeners();
+      if (hasNewLocalChanges) _scheduleSync(Duration.zero);
     } catch (_) {
-      _applying = false;
-      _setSyncStatus(SyncStatus.failed);
-      _retry?.cancel();
-      _retry = Timer(const Duration(seconds: 30), () => unawaited(syncNow()));
+      if (_user?.uid != userId) return;
+      _progress.setPendingCloudSync(true);
+      _syncStatus = SyncStatus.failed;
+      notifyListeners();
+      if (_syncRetryCount < 2) {
+        _syncRetryCount++;
+        _scheduleSync(Duration(seconds: _syncRetryCount * 2));
+      }
     } finally {
-      _syncing = false;
-      if (_syncAgain) {
-        _syncAgain = false;
-        _scheduleSync(delay: const Duration(seconds: 1));
+      _syncInFlight = false;
+      final activeUser = _user;
+      if (activeUser != null &&
+          activeUser.uid != userId &&
+          repository.currentUserId == activeUser.uid &&
+          _progress.hasPendingCloudSync) {
+        _scheduleSync(Duration.zero);
       }
     }
   }

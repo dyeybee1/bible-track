@@ -21,21 +21,24 @@ import 'package:bible_track/settings_scope.dart';
 import 'package:bible_track/theme/app_theme.dart';
 import 'package:bible_track/widgets/star_progress.dart';
 import 'package:bible_track/widgets/profile_access.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
-class _User implements User {
+class _User implements AuthIdentity {
   @override
-  String get uid => 'me';
+  String get uid => '123e4567-e89b-42d3-a456-426614174000';
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Auth implements AuthService {
   @override
-  User get currentUser => _User();
+  AuthIdentity get currentUser => _User();
+  @override
+  Stream<AuthIdentity?> get authChanges => const Stream<AuthIdentity?>.empty();
+  @override
+  Future<void> init() async {}
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -83,6 +86,7 @@ void main() {
       settings: settings,
       box: await Hive.openBox('a', bytes: Uint8List(0)),
     );
+    await account.start();
   });
   tearDown(() async {
     account.dispose();
@@ -295,7 +299,7 @@ void main() {
     'leaderboard own row opens local profile without a cloud profile read',
     (tester) async {
       cloud.rows = [
-        {'uid': 'me', 'username': 'My name', 'chaptersRead': 0},
+        {'uid': _User().uid, 'username': 'My name', 'chaptersRead': 0},
       ];
       await tester.pumpWidget(
         app(
@@ -303,7 +307,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('leaderboard-me')));
+      await tester.tap(find.byKey(ValueKey('leaderboard-${_User().uid}')));
       await tester.pumpAndSettle();
       expect(find.text('View profile'), findsOneWidget);
       expect(find.text('Seeker III'), findsNWidgets(2));

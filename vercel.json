@@ -1,5 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "sh tools/build_vercel_web.sh",
+  "outputDirectory": "build/web",
   "headers": [
     {"source": "/(.*)", "headers": [{"key": "Cache-Control", "value": "no-cache"}]}
   ],

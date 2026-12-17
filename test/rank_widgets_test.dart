@@ -9,6 +9,7 @@ import 'package:bible_track/data/cloud_repository.dart';
 import 'package:bible_track/data/progress_controller.dart';
 import 'package:bible_track/data/quiz_repository.dart';
 import 'package:bible_track/data/settings_controller.dart';
+import 'package:bible_track/models/sync_status.dart';
 import 'package:bible_track/data/sync_merge.dart';
 import 'package:bible_track/features/books/quiz_screen.dart';
 import 'package:bible_track/features/leaderboard/leaderboard_screen.dart';
@@ -17,7 +18,6 @@ import 'package:bible_track/features/rank/rank_badge.dart';
 import 'package:bible_track/features/rank/star_change_screen.dart';
 import 'package:bible_track/settings_scope.dart';
 import 'package:bible_track/theme/app_theme.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -43,18 +43,18 @@ class _QuizRepo extends QuizRepository {
       : const [];
 }
 
-class _User implements User {
+class _User implements AuthIdentity {
   @override
-  String get uid => 'me';
+  String get uid => '123e4567-e89b-42d3-a456-426614174000';
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Auth implements AuthService {
   @override
-  User get currentUser => _User();
+  AuthIdentity get currentUser => _User();
   @override
-  Stream<User?> get authChanges => Stream.value(currentUser);
+  Stream<AuthIdentity?> get authChanges => Stream.value(currentUser);
   @override
   Future<void> init() async {}
   @override
@@ -333,6 +333,7 @@ void main() {
         settings: settings,
         box: accountBox,
       );
+      await account.start();
       progress.applyMerge(1, {}, {}, mergedMaxStarsEver: 5000);
       settings.setUsername('My name');
       await tester.pumpWidget(
@@ -343,7 +344,11 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       cloud.board.add([
         {'uid': 'other', 'username': 'Reader', 'chaptersRead': 245},
-        {'uid': 'me', 'username': 'My name', 'chaptersRead': 29},
+        {
+          'uid': '123e4567-e89b-42d3-a456-426614174000',
+          'username': 'My name',
+          'chaptersRead': 29,
+        },
       ]);
       await tester.pumpAndSettle();
       expect(find.text('1'), findsOneWidget);
@@ -368,7 +373,7 @@ void main() {
   );
 
   testWidgets(
-    'account sync uploads private peak and publishes lifetime chapters',
+    'paused cloud sync preserves local progress and does not publish',
     (tester) async {
       final cloud = _Cloud();
       settings.setUsername('My name');
@@ -389,11 +394,11 @@ void main() {
         await account.syncNow();
         await Future<void>.delayed(Duration.zero);
       });
-      expect(cloud.uploaded?.maxStarsEver, 3000);
-      expect(progress.maxStarsEver, 5000);
-      expect(cloud.publicChapters, totalChaptersInBible);
-      expect(cloud.uploaded?.toMap().containsKey('rank'), isFalse);
-      expect(cloud.uploaded?.toMap().containsKey('stars'), isFalse);
+      expect(cloud.uploaded, isNull);
+      expect(progress.maxStarsEver, 3000);
+      expect(cloud.publicChapters, isNull);
+      expect(settings.showOnLeaderboard, isTrue);
+      expect(account.syncStatus, SyncStatus.offline);
       account.dispose();
       await cloud.board.close();
     },

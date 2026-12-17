@@ -1,7 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 import 'books_data.dart';
 import 'sync_merge.dart';
 
@@ -78,10 +76,10 @@ class PublicProfile {
       completedBookIds:
           (data['completedBookIds'] as List?)?.whereType<String>().toSet() ??
           const {},
-      updatedAt: updated is Timestamp
-          ? updated.toDate()
-          : updated is DateTime
+      updatedAt: updated is DateTime
           ? updated
+          : updated is String
+          ? DateTime.tryParse(updated)
           : null,
     );
   }

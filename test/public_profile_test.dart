@@ -2,7 +2,6 @@ import 'package:bible_track/data/books_data.dart';
 import 'package:bible_track/data/public_profile.dart';
 import 'package:bible_track/data/sync_merge.dart';
 import 'package:bible_track/l10n/strings.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -75,7 +74,7 @@ void main() {
       'timesCompleted': 0,
       'chaptersCycle': 245,
       'completedBooks': 3,
-      'updatedAt': Timestamp.fromDate(updated),
+      'updatedAt': updated.toIso8601String(),
     });
     expect(profile.uid, 'actual-id');
     expect(profile.updatedAt?.isAtSameMomentAs(updated), isTrue);

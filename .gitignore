@@ -33,6 +33,12 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Supabase local Edge Function secrets.
+/supabase/.env
+/supabase/functions/.env
+/supabase/.branches/
+/supabase/.temp/
+
 # Symbolication related
 app.*.symbols
 

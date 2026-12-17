@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/account_controller.dart';
+import '../../data/battle_repository.dart';
 import '../../data/cloud_repository.dart';
 import '../../data/progress_controller.dart';
 import '../../data/quiz_repository.dart';
@@ -8,7 +9,6 @@ import '../../data/settings_controller.dart';
 import '../../settings_scope.dart';
 import '../home/home_shell.dart';
 import '../intro/intro_screen.dart';
-import 'login_screen.dart';
 import 'username_screen.dart';
 
 /// Decides which screen to show: login, username prompt, intro, or the app itself.
@@ -19,12 +19,14 @@ class AuthGate extends StatefulWidget {
     required this.progress,
     required this.cloud,
     required this.quizRepo,
+    this.battleRepository,
   });
 
   final AccountController account;
   final ProgressController progress;
   final CloudRepository cloud;
   final QuizRepository quizRepo;
+  final BattleRepository? battleRepository;
 
   @override
   State<AuthGate> createState() => _AuthGateState();
@@ -44,10 +46,10 @@ class _AuthGateState extends State<AuthGate> {
             return const Scaffold(
               body: Center(child: CircularProgressIndicator()),
             );
-          case AuthPhase.signedOut:
-            return LoginScreen(account: widget.account);
           case AuthPhase.needsUsername:
             return UsernameScreen(account: widget.account);
+          case AuthPhase.guest:
+          case AuthPhase.signedOut:
           case AuthPhase.ready:
             final settings = SettingsScope.of(context);
             final needsIntro = kShowIntroEveryLaunch
@@ -67,6 +69,7 @@ class _AuthGateState extends State<AuthGate> {
               account: widget.account,
               cloud: widget.cloud,
               quizRepo: widget.quizRepo,
+              battleRepository: widget.battleRepository,
             );
         }
       },

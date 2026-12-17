@@ -14,7 +14,7 @@ void main() {
   late LibraryFixture fixture;
   setUpAll(loadLibraryFonts);
   setUp(() async {
-    fixture = LibraryFixture();
+    fixture = LibraryFixture(auth: AuthenticatedTestAuthService());
     await fixture.init();
   });
   tearDown(() => fixture.dispose());
@@ -192,7 +192,7 @@ void main() {
           final nav = find.byType(FloatingPillNav);
           expect(
             tester.widget<FloatingPillNav>(nav).destinations,
-            hasLength(2),
+            hasLength(3),
           );
           expect(
             find.descendant(

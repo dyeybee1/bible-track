@@ -1,16 +1,20 @@
-import 'package:firebase_core/firebase_core.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'data/account_controller.dart';
+import 'data/battle_repository.dart';
 import 'data/auth_service.dart';
 import 'data/cloud_repository.dart';
 import 'data/progress_controller.dart';
+import 'data/reading_progress_repository.dart';
 import 'data/quiz_repository.dart';
 import 'data/settings_controller.dart';
+import 'data/supabase_config.dart';
 import 'features/auth/auth_gate.dart';
-import 'firebase_options.dart'; // created by `flutterfire configure`
 import 'settings_scope.dart';
 import 'platform/pwa_language_stub.dart'
     if (dart.library.js_interop) 'platform/pwa_language_web.dart';
@@ -21,20 +25,39 @@ import 'features/settings/settings_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await Hive.initFlutter();
 
-  final progress = ProgressController(await Hive.openBox('progress'));
-  final settings = SettingsController(await Hive.openBox('settings'));
-  final cloud = CloudRepository();
+  final guestProgress = await Hive.openBox('progress_v3_guest');
+  final guestProfile = await Hive.openBox('profile_v3_guest');
+  final progress = ProgressController(guestProgress);
+  final settings = SettingsController(
+    await Hive.openBox('settings'),
+    profileBox: guestProfile,
+  );
+  final auth = AuthService(config: SupabaseConfig.fromEnvironment());
+  await auth.init();
+  final cloud = auth.isConfigured
+      ? CloudRepository.supabase(Supabase.instance.client)
+      : CloudRepository.disabled();
+  final battle = auth.isConfigured
+      ? SupabaseBattleRepository(Supabase.instance.client)
+      : const DisabledBattleRepository();
   final account = AccountController(
-    auth: AuthService(),
+    auth: auth,
     cloud: cloud,
     progress: progress,
     settings: settings,
-    box: await Hive.openBox('account'),
+    storageResolver: (scope) async => (
+      progress: await Hive.openBox('progress_v3_$scope'),
+      profile: await Hive.openBox('profile_v3_$scope'),
+    ),
   );
   await account.start();
+  if (auth.isConfigured) {
+    account.attachReadingRepository(
+      SupabaseReadingProgressRepository(Supabase.instance.client),
+    );
+  }
 
   final quizRepo = QuizRepository();
 
@@ -45,6 +68,7 @@ Future<void> main() async {
       account: account,
       cloud: cloud,
       quizRepo: quizRepo,
+      battleRepository: battle,
     ),
   );
 }
@@ -57,6 +81,7 @@ class BibleTrackApp extends StatelessWidget {
     required this.account,
     required this.cloud,
     required this.quizRepo,
+    required this.battleRepository,
   });
 
   final ProgressController progress;
@@ -64,6 +89,7 @@ class BibleTrackApp extends StatelessWidget {
   final AccountController account;
   final CloudRepository cloud;
   final QuizRepository quizRepo;
+  final BattleRepository battleRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +122,7 @@ class BibleTrackApp extends StatelessWidget {
               progress: progress,
               cloud: cloud,
               quizRepo: quizRepo,
+              battleRepository: battleRepository,
             ),
           );
         },

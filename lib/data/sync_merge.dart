@@ -26,7 +26,7 @@ class BookRecord {
   }
 }
 
-/// Everything that is synced to the cloud (one Firestore document per user).
+/// Everything synchronized as one JSON-shaped progress state per user.
 class SyncState {
   const SyncState({
     required this.cycle,

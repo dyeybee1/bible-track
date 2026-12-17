@@ -38,10 +38,9 @@ dependencies:
   hive_ce_flutter: ^2.5.0
   flutter_localizations:
     sdk: flutter
-  firebase_core: ^4.15.0
-  firebase_auth: ^6.7.0
-  cloud_firestore: ^6.10.0
   google_sign_in: ^7.2.0
+  supabase_flutter: ^2.18.5
+  web: ^1.1.1
 
 dev_dependencies:
   flutter_test:

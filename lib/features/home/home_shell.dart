@@ -3,16 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../data/account_controller.dart';
+import '../../data/battle_repository.dart';
 import '../../data/cloud_repository.dart';
 import '../../data/progress_controller.dart';
 import '../../data/quiz_repository.dart';
 import '../../settings_scope.dart';
 import '../../widgets/floating_pill_nav.dart';
 import '../books/books_screen.dart';
+import '../battle/battle_screen.dart';
 import '../leaderboard/leaderboard_screen.dart';
 import '../spinner/spinner_screen.dart';
 
-/// Main tabs: 0 Books, 1 Leaderboard.
+/// Main tabs: Books, Leaderboard, and Battle.
 /// Profile and the spinner open as pushed routes.
 class HomeShell extends StatefulWidget {
   const HomeShell({
@@ -21,12 +23,14 @@ class HomeShell extends StatefulWidget {
     required this.account,
     required this.cloud,
     required this.quizRepo,
+    this.battleRepository,
   });
 
   final ProgressController progress;
   final AccountController account;
   final CloudRepository cloud;
   final QuizRepository quizRepo;
+  final BattleRepository? battleRepository;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -105,6 +109,7 @@ class _HomeShellState extends State<HomeShell> {
                   account: widget.account,
                   cloud: widget.cloud,
                 ),
+                BattleScreen(repository: widget.battleRepository),
               ],
             ),
             if (MediaQuery.viewInsetsOf(context).bottom == 0)
@@ -129,6 +134,11 @@ class _HomeShellState extends State<HomeShell> {
                         icon: Icons.emoji_events_outlined,
                         selectedIcon: Icons.emoji_events,
                         label: strings.navLeaderboard,
+                      ),
+                      FloatingPillDestination(
+                        icon: Icons.sports_esports_outlined,
+                        selectedIcon: Icons.sports_esports,
+                        label: strings.navBattle,
                       ),
                     ],
                   ),

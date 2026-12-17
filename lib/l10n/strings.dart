@@ -15,10 +15,75 @@ class Strings {
 
   // ---- navigation ----
   String get navBooks => _t('Mga Libro', 'Books');
+  String get navBattle => _t('Labanan', 'Battle');
   String navTabSemantics(String label, int position, int total) =>
       _t('$label, tab $position sa $total', '$label, tab $position of $total');
   String get navProfile => 'Profile';
   String get navSettings => _t('Setting', 'Settings');
+
+  // ---- Bible Battle ----
+  String get battleTitle => _t('Bible Battle', 'Bible Battle');
+  String get battleSubtitle =>
+      _t('Makipaglaro sa isang kaibigan', 'Challenge a friend');
+  String get battleSignIn => _t(
+    'Mag-sign in upang maglaro ng Bible Battle.',
+    'Sign in to play Bible Battle.',
+  );
+  String get battleCreateRoom => _t('Gumawa ng kuwarto', 'Create a room');
+  String get battleJoinRoom => _t('Sumali sa kuwarto', 'Join a room');
+  String get battleQuestionCount =>
+      _t('Bilang ng tanong', 'Questions per match');
+  String get battleLanguage => _t('Wika ng tanong', 'Question language');
+  String get battleEnglish => _t('English', 'English');
+  String get battleFilipino => _t('Filipino', 'Filipino');
+  String get battleRoomCode => _t('Code ng kuwarto', 'Room code');
+  String get battleEnterCode =>
+      _t('Ilagay ang 12-character code', 'Enter the 12-character code');
+  String get battleWaiting =>
+      _t('Naghihintay ng kalaban', 'Waiting for an opponent');
+  String get battleWaitingHint => _t(
+    'Ibahagi ang code upang makasali ang kalaban.',
+    'Share this code so your opponent can join.',
+  );
+  String get battleChooseBook => _t('Pumili ng aklat', 'Choose a book');
+  String get battleRandomBook => _t('Pumili nang random', 'Choose randomly');
+  String get battleSubmitBook => _t('Kumpirmahin ang aklat', 'Confirm book');
+  String get battleRpsTitle =>
+      _t('Bato, papel, gunting', 'Rock, paper, scissors');
+  String get battleRpsPrompt => _t('Piliin ang iyong tira', 'Choose your move');
+  String get battleRock => _t('Bato', 'Rock');
+  String get battlePaper => _t('Papel', 'Paper');
+  String get battleScissors => _t('Gunting', 'Scissors');
+  String get battleWaitingOpponent =>
+      _t('Naghihintay sa kalaban…', 'Waiting for your opponent…');
+  String get battleQuestion => _t('Tanong', 'Question');
+  String get battleCorrect => _t('Tama!', 'Correct!');
+  String get battleIncorrect =>
+      _t('Subukan sa susunod.', 'Not quite. Try the next one.');
+  String get battleScore => _t('Iskor', 'Score');
+  String get battleNext => _t('Susunod na tanong', 'Next question');
+  String get battleWon => _t('Panalo ka!', 'You won!');
+  String get battleLost => _t('Panalo ang kalaban mo', 'Your opponent won');
+  String get battleDraw => _t('Tabla ang laban', 'The match is a draw');
+  String get battleMyStats => _t('Aking estadistika sa Labanan', 'My Battle stats');
+  String get battleLeaderboard => _t('Nangungunang manlalaro', 'Battle leaderboard');
+  String get battleMatches => _t('Mga laro', 'Matches');
+  String get battleWins => _t('Panalo', 'Wins');
+  String get battleDraws => _t('Tabla', 'Draws');
+  String get battleLosses => _t('Talo', 'Losses');
+  String get battleCorrectAnswers => _t('Tamang sagot', 'Correct answers');
+  String get battleAbandoned =>
+      _t('Natigil ang laban', 'The match was abandoned');
+  String get battleExpired => _t('Nag-expire ang kuwarto', 'The room expired');
+  String get battleForfeit => _t('Sumuko', 'Forfeit match');
+  String get battleForfeitConfirm =>
+      _t('Sumuko sa laban?', 'Forfeit this match?');
+  String get battleLoading =>
+      _t('Binubuksan ang Bible Battle…', 'Opening Bible Battle…');
+  String get battleNoActiveRoom =>
+      _t('Walang aktibong laban.', 'There is no active match.');
+  String get battleStats =>
+      _t('Mga istatistika sa Battle', 'Battle statistics');
 
   // ---- books list ----
   String get booksTitle => _t('Mga Libro', 'Books');
@@ -333,6 +398,11 @@ class Strings {
           'Hindi makapag-sync. Susubukan ulit.',
           "Couldn't sync. Will try again.",
         );
+      case SyncStatus.offline:
+        return _t(
+          'Lokal lang muna; hindi pa konektado ang cloud.',
+          'Saved on this device; cloud sync is not connected yet.',
+        );
     }
   }
 
@@ -346,6 +416,10 @@ class Strings {
   String get publicProfilePrivacyNotice => _t(
     'Makikita ng ibang user ang iyong pangalan, rank, at bilang ng nabasa.',
     'Your name, rank, and reading counts will be visible to other users.',
+  );
+  String get cloudSyncPaused => _t(
+    'Hindi pa nakukumpirma ng server ang pagbabago. Subukan muli kapag online.',
+    'The server has not confirmed this change. Try again when online.',
   );
 
   // ---- navigation (continued) ----

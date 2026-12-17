@@ -16,6 +16,17 @@ class SettingsScreen extends StatelessWidget {
 
   final AccountController account;
 
+  Future<void> _setLeaderboardVisibility(
+    BuildContext context,
+    bool value,
+  ) async {
+    final confirmed = await account.setLeaderboardOptIn(value);
+    if (!context.mounted || confirmed) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.s.cloudSyncPaused)));
+  }
+
   Future<void> _editUsername(
     BuildContext context,
     SettingsController settings,
@@ -24,7 +35,7 @@ class SettingsScreen extends StatelessWidget {
       context: context,
       builder: (_) => _UsernameDialog(initial: settings.username ?? ''),
     );
-    if (name != null) settings.setUsername(name);
+    if (name != null) account.updateUsername(name);
   }
 
   @override
@@ -100,7 +111,7 @@ class SettingsScreen extends StatelessWidget {
                 '${strings.showOnLeaderboardHint}\n${strings.publicProfilePrivacyNotice}',
               ),
               value: settings.showOnLeaderboard,
-              onChanged: settings.setShowOnLeaderboard,
+              onChanged: (value) => _setLeaderboardVisibility(context, value),
             ),
           ),
           const SizedBox(height: 8),
@@ -281,20 +292,25 @@ class _LogoutButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final strings = context.s;
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: scheme.error,
-          backgroundColor: scheme.errorContainer,
-          side: BorderSide.none,
-        ),
-        onPressed: () => _confirmLogout(context),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Text(strings.logout),
-        ),
-      ),
+    return ListenableBuilder(
+      listenable: account,
+      builder: (context, _) => account.user == null
+          ? const SizedBox.shrink()
+          : SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: scheme.error,
+                  backgroundColor: scheme.errorContainer,
+                  side: BorderSide.none,
+                ),
+                onPressed: () => _confirmLogout(context),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Text(strings.logout),
+                ),
+              ),
+            ),
     );
   }
 }
@@ -441,10 +457,32 @@ class _AccountCard extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton(
-                    onPressed: () => _confirmSwitch(context),
-                    child: Text(strings.switchAccount),
+                    onPressed: account.signingIn
+                        ? null
+                        : user == null
+                        ? account.signIn
+                        : () => _confirmSwitch(context),
+                    child: account.signingIn
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(
+                            user == null
+                                ? strings.loginGoogle
+                                : strings.switchAccount,
+                          ),
                   ),
                 ),
+                if (account.signInFailed)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      strings.loginFailed,
+                      style: TextStyle(color: scheme.error),
+                    ),
+                  ),
                 const Divider(height: 24),
                 Row(
                   children: [
@@ -457,7 +495,10 @@ class _AccountCard extends StatelessWidget {
                       ),
                     ),
                     TextButton(
-                      onPressed: syncing ? null : account.syncNow,
+                      onPressed:
+                          syncing || account.syncStatus == SyncStatus.offline
+                          ? null
+                          : account.syncNow,
                       child: Text(strings.syncNow),
                     ),
                   ],

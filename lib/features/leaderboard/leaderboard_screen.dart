@@ -16,7 +16,7 @@ import '../profile/profile_preview_sheet.dart';
 /// The leaderboard tab: top-50 users by chaptersRead (lifetime), with the
 /// current user highlighted and their rank shown even if outside top 50.
 ///
-/// Uses a live Firestore stream so the list updates automatically when:
+/// Uses the cloud repository stream so the list updates automatically when:
 ///  • another user opts in / their score changes
 ///  • the current user enables "Show on Leaderboard" in Settings
 class LeaderboardScreen extends StatefulWidget {
@@ -103,6 +103,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
     final uid = widget.account.user?.uid;
 
     if (uid == null) {
+      final theme = Theme.of(context);
       return Scaffold(
         appBar: appHeader(
           context,
@@ -110,7 +111,26 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
           root: true,
           themeToggle: true,
         ),
-        body: const _LeaderboardStatusBody(child: SizedBox.shrink()),
+        body: _LeaderboardStatusBody(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.cloud_off_outlined,
+                size: 64,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                strings.leaderboardOffline,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
       );
     }
 

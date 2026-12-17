@@ -4,6 +4,7 @@ import 'package:bible_track/data/cloud_repository.dart';
 import 'package:bible_track/data/progress_controller.dart';
 import 'package:bible_track/data/quiz_repository.dart';
 import 'package:bible_track/data/settings_controller.dart';
+import 'package:bible_track/data/supabase_config.dart';
 import 'package:bible_track/features/home/home_shell.dart';
 import 'package:bible_track/features/profile/profile_screen.dart';
 import 'package:bible_track/features/settings/settings_screen.dart';
@@ -17,6 +18,33 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
 import '../widget_test.dart' show FakeAuthService, FakeCloudRepository;
+
+class AuthenticatedTestAuthService implements AuthService {
+  static const identity = AuthIdentity(
+    uid: '123e4567-e89b-42d3-a456-426614174000',
+  );
+
+  @override
+  SupabaseConfig get config =>
+      const SupabaseConfig(url: '', publishableKey: '');
+  @override
+  AuthAvailability get availability => AuthAvailability.unconfigured;
+  @override
+  bool get isConfigured => false;
+  @override
+  AuthIdentity get currentUser => identity;
+  @override
+  Stream<AuthIdentity?> get authChanges => const Stream<AuthIdentity?>.empty();
+  @override
+  Future<void> init() async {}
+  @override
+  Future<SignInResult> signInWithGoogle({bool selectAccount = false}) async =>
+      SignInResult.cancelled;
+  @override
+  Future<SignInResult> switchAccount() async => SignInResult.cancelled;
+  @override
+  Future<void> signOut() async {}
+}
 
 class LibraryFixture {
   LibraryFixture({CloudRepository? cloud, AuthService? auth})
@@ -43,6 +71,7 @@ class LibraryFixture {
       settings: settings,
       box: await Hive.openBox('library_a', bytes: Uint8List(0)),
     );
+    await account.start();
   }
 
   Widget app({

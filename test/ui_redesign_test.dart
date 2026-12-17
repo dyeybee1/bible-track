@@ -23,7 +23,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
-import 'widget_test.dart' show FakeAuthService, FakeCloudRepository;
+import 'widget_test.dart' show FakeCloudRepository;
+import 'support/library_fixture.dart' show AuthenticatedTestAuthService;
 
 class _Quiz extends QuizRepository {
   @override
@@ -84,12 +85,13 @@ void main() {
           ..setUsername('Bryan');
     cloud = FakeCloudRepository();
     account = AccountController(
-      auth: FakeAuthService(),
+      auth: AuthenticatedTestAuthService(),
       cloud: cloud,
       progress: progress,
       settings: settings,
       box: await Hive.openBox('ui_a', bytes: Uint8List(0)),
     );
+    await account.start();
     progress.markUpTo(allBooks.first, 13);
   });
   tearDown(() async {
@@ -169,13 +171,13 @@ void main() {
     final navigation = find.byType(FloatingPillNav);
     expect(
       tester.widget<FloatingPillNav>(navigation).destinations,
-      hasLength(2),
+      hasLength(3),
     );
     expect(
       find.descendant(of: navigation, matching: find.text('Profile')),
       findsNothing,
     );
-    for (final tab in ['Mga Libro', 'Ranggo']) {
+    for (final tab in ['Mga Libro', 'Ranggo', 'Labanan']) {
       await tester.tap(
         find.descendant(of: navigation, matching: find.text(tab)),
       );

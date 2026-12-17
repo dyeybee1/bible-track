@@ -3,11 +3,11 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:bible_track/data/books_data.dart';
+import 'package:bible_track/data/auth_service.dart';
 import 'package:bible_track/models/book.dart';
 import 'package:bible_track/settings_scope.dart';
 import 'package:bible_track/theme/app_theme.dart';
 import 'package:bible_track/widgets/floating_pill_nav.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -16,16 +16,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/library_fixture.dart';
 import 'widget_test.dart' show FakeAuthService, FakeCloudRepository;
 
-class _User implements User {
+class _User implements AuthIdentity {
   @override
-  String get uid => 'me';
+  String get uid => '123e4567-e89b-42d3-a456-426614174000';
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Auth extends FakeAuthService {
   @override
-  User get currentUser => _User();
+  AuthIdentity get currentUser => _User();
+
+  @override
+  Stream<AuthIdentity?> get authChanges => const Stream<AuthIdentity?>.empty();
 }
 
 class _Board extends FakeCloudRepository {

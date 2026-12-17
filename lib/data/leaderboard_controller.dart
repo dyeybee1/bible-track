@@ -32,8 +32,7 @@ class LeaderboardEntry {
 /// What the leaderboard screen shows.
 enum LeaderboardStatus { loading, loaded, offline, empty }
 
-/// Streams the top-50 leaderboard live from Firestore and exposes the
-/// current user's own rank (fetched once per stream event).
+/// Loads the bounded top-50 leaderboard and exposes the current user's rank.
 ///
 /// Uses [ChangeNotifier] to match the rest of the app's conventions.
 class LeaderboardController extends ChangeNotifier {
@@ -68,16 +67,16 @@ class LeaderboardController extends ChangeNotifier {
   void _subscribe() {
     _status = LeaderboardStatus.loading;
     _sub?.cancel();
-    _sub = _cloud.leaderboardStream(limit: 50).listen(
-      _onData,
-      onError: _onError,
-    );
+    _sub = _cloud
+        .leaderboardStream(limit: 50)
+        .listen(_onData, onError: _onError);
   }
 
   Future<void> _onData(List<Map<String, dynamic>> rows) async {
     _entries = rows.map(LeaderboardEntry.fromMap).toList();
-    _status =
-        _entries.isEmpty ? LeaderboardStatus.empty : LeaderboardStatus.loaded;
+    _status = _entries.isEmpty
+        ? LeaderboardStatus.empty
+        : LeaderboardStatus.loaded;
     notifyListeners();
 
     // Fetch own rank asynchronously — doesn't block the stream event.

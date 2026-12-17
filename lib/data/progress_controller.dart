@@ -4,6 +4,7 @@ import 'package:hive_ce/hive.dart';
 import '../models/book.dart';
 import 'books_data.dart';
 import 'sync_merge.dart';
+import 'settings_controller.dart';
 
 /// Keeps track of which chapters were read and saves them on the phone.
 ///
@@ -17,6 +18,10 @@ import 'sync_merge.dart';
 /// cloud can tell "cleared on purpose" apart from "never touched".
 class ProgressController extends ChangeNotifier {
   ProgressController(this._box) {
+    _loadBox();
+  }
+
+  void _loadBox() {
     for (final key in _box.keys) {
       if (key is! String ||
           key == _timesKey ||
@@ -64,11 +69,35 @@ class ProgressController extends ChangeNotifier {
   static const String _completedEverKey = '_completedEver';
   static const String _maxStarsKey = '_maxStarsEver';
 
-  final Box<dynamic> _box;
+  Box<dynamic> _box;
   final Map<String, Set<int>> _read = {};
   final Map<String, int> _stamp = {};
   int _times = 0;
   int _maxStarsEver = 0;
+  int _syncRevision = 0;
+
+  static const _pendingSyncKey = '_pendingCloudSync';
+
+  int get syncRevision => _syncRevision;
+  bool get hasPendingCloudSync => _box.get(_pendingSyncKey) == true;
+
+  void setPendingCloudSync(bool pending) {
+    if (hasPendingCloudSync == pending) return;
+    if (pending) {
+      _box.put(_pendingSyncKey, true);
+    } else {
+      _box.delete(_pendingSyncKey);
+    }
+  }
+
+  SyncState exportSyncState(SettingsController settings) => SyncState(
+    cycle: _times,
+    books: exportRecords(),
+    username: settings.username,
+    usernameAt: settings.usernameUpdatedAt,
+    completedEver: completedEver,
+    maxStarsEver: _maxStarsEver,
+  );
 
   /// Highest lifetime chapter count for this account, preserved across cycles.
   int get maxStarsEver => _maxStarsEver;
@@ -76,6 +105,20 @@ class ProgressController extends ChangeNotifier {
   /// Book ids that the user has EVER fully read (across all cycles).
   /// Never shrinks — not cleared by startNewCycle or clearBook.
   final Set<String> _completedEver = {};
+
+  /// Rebinds the controller to an already-open guest or Supabase-user box.
+  /// The previous Hive box is left untouched and can be reopened later.
+  void switchBox(Box<dynamic> box) {
+    if (identical(_box, box)) return;
+    _read.clear();
+    _stamp.clear();
+    _completedEver.clear();
+    _times = 0;
+    _maxStarsEver = 0;
+    _box = box;
+    _loadBox();
+    notifyListeners();
+  }
 
   // ---- reading ----
 
@@ -158,6 +201,7 @@ class ProgressController extends ChangeNotifier {
   /// completedEver is NOT cleared — it persists across cycles.
   void startNewCycle() {
     if (!allBooksCompleted) return;
+    _syncRevision++;
     _wipeBooks();
     _times++;
     _box.put(_timesKey, _times);
@@ -183,10 +227,12 @@ class ProgressController extends ChangeNotifier {
     Map<String, BookRecord> baseline, {
     Set<String>? mergedCompletedEver,
     int mergedMaxStarsEver = 0,
+    int? baselineCycle,
   }) {
     var changed = false;
 
-    final cycleJumped = cycle > _times;
+    final cycleJumped =
+        cycle > _times && (baselineCycle == null || baselineCycle == _times);
     if (cycleJumped) {
       // The Bible was finished and restarted on another device.
       _wipeBooks();
@@ -204,7 +250,15 @@ class ProgressController extends ChangeNotifier {
         final thenStamp = baseline.containsKey(id)
             ? baseline[id]!.updatedAt
             : -1;
-        if (nowStamp != thenStamp) continue; // changed during the sync
+        final then = baseline[id];
+        final current = _read[id];
+        if (nowStamp != thenStamp ||
+            ((then == null) != (current == null)) ||
+            (then != null &&
+                current != null &&
+                !setEquals(current, then.chapters))) {
+          continue; // changed during the sync
+        }
       }
 
       final same =
@@ -285,6 +339,7 @@ class ProgressController extends ChangeNotifier {
   // A book is "completed" automatically when every chapter is in the set,
   // so there is nothing extra to store for it.
   void _save(Book b) {
+    _syncRevision++;
     _stamp[b.id] = DateTime.now().millisecondsSinceEpoch;
     _persist(b.id);
     _updateMaxStars();
