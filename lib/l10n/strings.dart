@@ -31,6 +31,11 @@ class Strings {
   );
   String get battleCreateRoom => _t('Gumawa ng kuwarto', 'Create a room');
   String get battleJoinRoom => _t('Sumali sa kuwarto', 'Join a room');
+  String get battleHost => _t('Mag-host ng laban', 'Host a match');
+  String get battleJoin => _t('Sumali sa laban', 'Join a match');
+  String get battleHostSetup => _t('I-setup ang kuwarto', 'Room setup');
+  String get battleJoinSetup =>
+      _t('Ilagay ang code ng kuwarto', 'Enter room code');
   String get battleQuestionCount =>
       _t('Bilang ng tanong', 'Questions per match');
   String get battleLanguage => _t('Wika ng tanong', 'Question language');
@@ -38,13 +43,34 @@ class Strings {
   String get battleFilipino => _t('Filipino', 'Filipino');
   String get battleRoomCode => _t('Code ng kuwarto', 'Room code');
   String get battleEnterCode =>
-      _t('Ilagay ang 12-character code', 'Enter the 12-character code');
+      _t('Ilagay ang 6-character code', 'Enter the 6-character code');
   String get battleWaiting =>
       _t('Naghihintay ng kalaban', 'Waiting for an opponent');
   String get battleWaitingHint => _t(
     'Ibahagi ang code upang makasali ang kalaban.',
     'Share this code so your opponent can join.',
   );
+  String get battleCopyCode => _t('Kopyahin ang code', 'Copy code');
+  String get battleCodeCopied => _t('Nakopya ang code', 'Room code copied');
+  String get battleHostConnected => _t('Host: konektado', 'Host: connected');
+  String get battleHostDisconnected =>
+      _t('Host: hindi konektado', 'Host: disconnected');
+  String get battleOpponentConnected =>
+      _t('Kalaban: konektado', 'Opponent: connected');
+  String get battleOpponentWaiting =>
+      _t('Naghihintay ng kalaban', 'Waiting for opponent');
+  String get battleCancelRoom => _t('Kanselahin ang kuwarto', 'Cancel room');
+  String get battleCancelRoomConfirm =>
+      _t('Kanselahin ang kuwarto?', 'Cancel this room?');
+  String get battleRpsRevealing => _t('Mga tira', 'Moves revealed');
+  String get battleRpsDraw =>
+      _t('Tabla! Uulit tayo.', 'Draw! Another round starts soon.');
+  String get battleRpsWinner =>
+      _t('Nanalo sa bato, papel, gunting', 'Rock-paper-scissors winner');
+  String get battleQuestionSource =>
+      _t('Pinagmulan ng mga tanong', 'Question source');
+  String get battleYou => _t('Ikaw', 'You');
+  String get battleOpponent => _t('Kalaban', 'Opponent');
   String get battleChooseBook => _t('Pumili ng aklat', 'Choose a book');
   String get battleRandomBook => _t('Pumili nang random', 'Choose randomly');
   String get battleSubmitBook => _t('Kumpirmahin ang aklat', 'Confirm book');
@@ -62,11 +88,14 @@ class Strings {
       _t('Subukan sa susunod.', 'Not quite. Try the next one.');
   String get battleScore => _t('Iskor', 'Score');
   String get battleNext => _t('Susunod na tanong', 'Next question');
+  String get battleNextRound => _t('Susunod na round', 'Next round');
   String get battleWon => _t('Panalo ka!', 'You won!');
   String get battleLost => _t('Panalo ang kalaban mo', 'Your opponent won');
   String get battleDraw => _t('Tabla ang laban', 'The match is a draw');
-  String get battleMyStats => _t('Aking estadistika sa Labanan', 'My Battle stats');
-  String get battleLeaderboard => _t('Nangungunang manlalaro', 'Battle leaderboard');
+  String get battleMyStats =>
+      _t('Aking estadistika sa Labanan', 'My Battle stats');
+  String get battleLeaderboard =>
+      _t('Nangungunang manlalaro', 'Battle leaderboard');
   String get battleMatches => _t('Mga laro', 'Matches');
   String get battleWins => _t('Panalo', 'Wins');
   String get battleDraws => _t('Tabla', 'Draws');

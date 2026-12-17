@@ -40,6 +40,7 @@ class _BattleScreenState extends State<BattleScreen> {
   bool _loading = true;
   bool _randomBook = false;
   bool _deadlineRefreshSent = false;
+  String? _entryMode;
 
   @override
   void didChangeDependencies() {
@@ -104,6 +105,7 @@ class _BattleScreenState extends State<BattleScreen> {
     final roomId = state['room_id']?.toString();
     setState(() {
       _state = Map<String, dynamic>.from(state);
+      _entryMode = null;
       _roomId = roomId;
       _roomCode = state['room_code']?.toString() ?? _roomCode;
       _error = null;
@@ -134,6 +136,7 @@ class _BattleScreenState extends State<BattleScreen> {
     'waiting_for_player',
     'book_selection',
     'rps_round',
+    'rps_reveal',
     'question_open',
     'question_reveal',
   }.contains(status);
@@ -238,6 +241,7 @@ class _BattleScreenState extends State<BattleScreen> {
       'waiting_for_player' => s.battleWaiting,
       'book_selection' => s.battleChooseBook,
       'rps_round' => s.battleRpsTitle,
+      'rps_reveal' => s.battleRpsRevealing,
       'question_open' || 'question_reveal' => s.battleQuestion,
       'completed' => s.battleTitle,
       'forfeited' => s.battleTitle,
@@ -253,13 +257,36 @@ class _BattleScreenState extends State<BattleScreen> {
     final state = _state;
     final status = state?['status']?.toString();
     return Scaffold(
-      appBar: appHeader(context, title: s.battleTitle, root: true),
+      appBar: appHeader(
+        context,
+        title: _entryMode == 'host'
+            ? s.battleHostSetup
+            : _entryMode == 'join'
+            ? s.battleJoinSetup
+            : s.battleTitle,
+        root: true,
+        leading: _entryMode == null
+            ? null
+            : IconButton(
+                key: const ValueKey('battle-setup-back'),
+                tooltip: s.chapterClose,
+                onPressed: () => setState(() {
+                  _entryMode = null;
+                  _error = null;
+                }),
+                icon: const Icon(Icons.arrow_back),
+              ),
+      ),
       body: _loading
           ? Center(child: Text(s.battleLoading))
           : !_repository.isSignedIn
           ? _centerMessage(s.battleSignIn)
           : state == null
-          ? _lobby()
+          ? _entryMode == 'host'
+                ? _hostSetup()
+                : _entryMode == 'join'
+                ? _joinSetup()
+                : _lobby()
           : _matchView(state, status ?? ''),
     );
   }
@@ -274,10 +301,59 @@ class _BattleScreenState extends State<BattleScreen> {
   Widget _lobby() {
     final s = context.s;
     return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 36),
+      children: [
+        Center(
+          child: Text(
+            s.battleSubtitle,
+            style: Theme.of(context).textTheme.titleMedium,
+            textAlign: TextAlign.center,
+          ),
+        ),
+        if (_myStats != null) _statsPanel(),
+        const SizedBox(height: 24),
+        FilledButton.icon(
+          key: const ValueKey('battle-host'),
+          onPressed: _working
+              ? null
+              : () => setState(() => _entryMode = 'host'),
+          icon: const Icon(Icons.add_link),
+          label: Text(s.battleHost),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          key: const ValueKey('battle-join'),
+          onPressed: _working
+              ? null
+              : () => setState(() => _entryMode = 'join'),
+          icon: const Icon(Icons.login),
+          label: Text(s.battleJoin),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(56),
+          ),
+        ),
+        if (_working)
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        if (_error != null) _errorPanel(),
+      ],
+    );
+  }
+
+  Widget _hostSetup() {
+    final s = context.s;
+    return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 36),
       children: [
-        Text(s.battleSubtitle, style: Theme.of(context).textTheme.titleMedium),
-        if (_myStats != null) _statsPanel(),
+        Center(
+          child: Text(
+            s.battleHostSetup,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
         const SizedBox(height: 20),
         DropdownButtonFormField<int>(
           key: const ValueKey('battle-question-count'),
@@ -312,8 +388,32 @@ class _BattleScreenState extends State<BattleScreen> {
           onPressed: _working ? null : _createRoom,
           icon: const Icon(Icons.add_link),
           label: Text(s.battleCreateRoom),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
         ),
-        const SizedBox(height: 28),
+        if (_working)
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        if (_error != null) _errorPanel(),
+      ],
+    );
+  }
+
+  Widget _joinSetup() {
+    final s = context.s;
+    final codeLength = _codeController.text.length;
+    final validLength = codeLength == 6 || codeLength == 12;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 36),
+      children: [
+        Center(
+          child: Text(
+            s.battleJoinSetup,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
+        const SizedBox(height: 20),
         TextField(
           key: const ValueKey('battle-room-code-input'),
           controller: _codeController,
@@ -330,11 +430,12 @@ class _BattleScreenState extends State<BattleScreen> {
         ),
         OutlinedButton.icon(
           key: const ValueKey('battle-join-room'),
-          onPressed: _working || _codeController.text.length != 12
-              ? null
-              : _joinRoom,
+          onPressed: _working || !validLength ? null : _joinRoom,
           icon: const Icon(Icons.login),
           label: Text(s.battleJoinRoom),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(52),
+          ),
         ),
         if (_working)
           const Padding(
@@ -356,26 +457,42 @@ class _BattleScreenState extends State<BattleScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(s.battleMyStats, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
             Text(
-              '${s.battleWins}: ${stats['wins'] ?? 0}  ·  '
-              '${s.battleMatches}: ${stats['matches_played'] ?? 0}  ·  '
-              '${s.battleCorrectAnswers}: ${stats['correct_answers'] ?? 0}',
+              s.battleMyStats,
+              style: Theme.of(context).textTheme.titleMedium,
             ),
-            if (_publicStats.isNotEmpty) ...[
-              const Divider(height: 24),
-              Text(s.battleLeaderboard, style: Theme.of(context).textTheme.titleSmall),
-              for (var i = 0; i < _publicStats.length; i++)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    '${i + 1}. ${_publicStats[i]['username'] ?? s.navProfile}  '
-                    '${s.battleWins.toLowerCase()}: ${_publicStats[i]['wins'] ?? 0}  '
-                    '${s.battleCorrectAnswers.toLowerCase()}: ${_publicStats[i]['correct_answers'] ?? 0}',
-                  ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 16,
+              runSpacing: 8,
+              children: [
+                Text('${s.battleWins}: ${stats['wins'] ?? 0}'),
+                Text('${s.battleMatches}: ${stats['matches_played'] ?? 0}'),
+                Text(
+                  '${s.battleCorrectAnswers}: ${stats['correct_answers'] ?? 0}',
                 ),
-            ],
+              ],
+            ),
+            if (_publicStats.isNotEmpty)
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: EdgeInsets.zero,
+                title: Text(s.battleLeaderboard),
+                children: [
+                  for (var i = 0; i < _publicStats.length; i++)
+                    ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        '${i + 1}. ${_publicStats[i]['username'] ?? s.navProfile}',
+                      ),
+                      subtitle: Text(
+                        '${s.battleWins}: ${_publicStats[i]['wins'] ?? 0}  ·  '
+                        '${s.battleCorrectAnswers}: ${_publicStats[i]['correct_answers'] ?? 0}',
+                      ),
+                    ),
+                ],
+              ),
           ],
         ),
       ),
@@ -384,39 +501,22 @@ class _BattleScreenState extends State<BattleScreen> {
 
   Widget _matchView(Map<String, dynamic> state, String status) {
     final s = context.s;
-    final scheme = Theme.of(context).colorScheme;
     final roomCode = _roomCode ?? state['room_code']?.toString();
     return ListView(
       key: const ValueKey('battle-match-view'),
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
       children: [
-        Text(_label(status), style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 12),
-        if (status == 'waiting_for_player') ...[
-          Text(s.battleWaitingHint),
-          if (roomCode != null) ...[
-            const SizedBox(height: 8),
-            SelectableText(
-              roomCode,
-              key: const ValueKey('battle-visible-room-code'),
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                letterSpacing: 3,
-                color: scheme.primary,
-              ),
-            ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () =>
-                    Clipboard.setData(ClipboardData(text: roomCode)),
-                icon: const Icon(Icons.copy),
-                label: Text(s.battleRoomCode),
-              ),
-            ),
-          ],
+        if (status == 'waiting_for_player') _waitingRoom(state, roomCode),
+        if (status != 'waiting_for_player') ...[
+          Text(
+            _label(status),
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 12),
         ],
         if (status == 'book_selection') _bookSelection(state),
         if (status == 'rps_round') _rps(state),
+        if (status == 'rps_reveal') _rpsReveal(state),
         if (status == 'question_open' || status == 'question_reveal')
           _question(state),
         if (const {
@@ -430,9 +530,21 @@ class _BattleScreenState extends State<BattleScreen> {
         if (_isActive(status))
           OutlinedButton.icon(
             key: const ValueKey('battle-forfeit'),
-            onPressed: _working ? null : _confirmForfeit,
-            icon: const Icon(Icons.flag_outlined),
-            label: Text(s.battleForfeit),
+            onPressed: _working
+                ? null
+                : () => _confirmForfeit(
+                    cancelRoom: status == 'waiting_for_player',
+                  ),
+            icon: Icon(
+              status == 'waiting_for_player'
+                  ? Icons.cancel_outlined
+                  : Icons.flag_outlined,
+            ),
+            label: Text(
+              status == 'waiting_for_player'
+                  ? s.battleCancelRoom
+                  : s.battleForfeit,
+            ),
           ),
         if (_working)
           const Padding(
@@ -443,6 +555,90 @@ class _BattleScreenState extends State<BattleScreen> {
       ],
     );
   }
+
+  Widget _waitingRoom(Map<String, dynamic> state, String? roomCode) {
+    final s = context.s;
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  _label('waiting_for_player'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 10),
+                Text(s.battleWaitingHint, textAlign: TextAlign.center),
+                if (roomCode != null) ...[
+                  const SizedBox(height: 22),
+                  SelectableText(
+                    roomCode,
+                    key: const ValueKey('battle-visible-room-code'),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                      letterSpacing: 8,
+                      fontWeight: FontWeight.bold,
+                      color: scheme.primary,
+                    ),
+                  ),
+                  Center(
+                    child: TextButton.icon(
+                      key: const ValueKey('battle-copy-code'),
+                      onPressed: () async {
+                        await Clipboard.setData(ClipboardData(text: roomCode));
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(s.battleCodeCopied)),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.copy),
+                      label: Text(s.battleCopyCode),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                _connectionStatus(
+                  state['my_connected'] == false
+                      ? s.battleHostDisconnected
+                      : s.battleHostConnected,
+                  state['my_connected'] != false,
+                ),
+                const SizedBox(height: 8),
+                _connectionStatus(
+                  state['opponent_connected'] == true
+                      ? s.battleOpponentConnected
+                      : s.battleOpponentWaiting,
+                  state['opponent_connected'] == true,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _connectionStatus(String text, bool connected) => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      Icon(
+        connected ? Icons.circle : Icons.circle_outlined,
+        size: 12,
+        color: connected
+            ? Theme.of(context).colorScheme.primary
+            : Theme.of(context).colorScheme.outline,
+      ),
+      const SizedBox(width: 8),
+      Text(text),
+    ],
+  );
 
   Widget _bookSelection(Map<String, dynamic> state) {
     final s = context.s;
@@ -525,6 +721,122 @@ class _BattleScreenState extends State<BattleScreen> {
         if (submitted) Text(s.battleWaitingOpponent),
       ],
     );
+  }
+
+  Widget _rpsReveal(Map<String, dynamic> state) {
+    final s = context.s;
+    final result = state['rps_result']?.toString();
+    final winnerSlot = (state['rps_winner_slot'] as num?)?.toInt();
+    final mySlot = (state['slot'] as num?)?.toInt();
+    final draw = result == 'draw';
+    final yourWinner = !draw && winnerSlot == mySlot;
+    final myMove = _moveLabel(state['my_rps_choice']?.toString());
+    final opponentMove = _moveLabel(state['opponent_rps_choice']?.toString());
+    final myBook = state['my_book_id'] is String
+        ? _bookName(state['my_book_id'] as String)
+        : s.battleRandomBook;
+    final opponentBook = state['opponent_book_id'] is String
+        ? _bookName(state['opponent_book_id'] as String)
+        : s.battleRandomBook;
+    final winnerBookId = state['selected_book_id']?.toString();
+    return Card(
+      key: const ValueKey('battle-rps-reveal'),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              s.battleRpsRevealing,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 16),
+            _rpsPlayerCard(
+              s.battleYou,
+              myMove,
+              myBook,
+              !draw && winnerSlot == mySlot,
+            ),
+            const SizedBox(height: 10),
+            _rpsPlayerCard(
+              s.battleOpponent,
+              opponentMove,
+              opponentBook,
+              !draw && winnerSlot != mySlot,
+            ),
+            const SizedBox(height: 18),
+            Text(
+              draw
+                  ? s.battleRpsDraw
+                  : '${s.battleRpsWinner}: ${yourWinner ? s.battleYou : s.battleOpponent}',
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            if (!draw && winnerBookId != null) ...[
+              const SizedBox(height: 12),
+              Text(s.battleQuestionSource, textAlign: TextAlign.center),
+              Text(
+                _bookName(winnerBookId),
+                key: const ValueKey('battle-rps-winning-book'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            Text(
+              '${s.battleNextRound}: $_secondsLeft',
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _rpsPlayerCard(String player, String move, String book, bool winner) =>
+      Card(
+        color: winner ? Theme.of(context).colorScheme.primaryContainer : null,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Icon(
+                winner ? Icons.emoji_events_outlined : Icons.person_outline,
+                size: 28,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(player, style: Theme.of(context).textTheme.titleSmall),
+                    Text(
+                      '$move · $book',
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
+                  ],
+                ),
+              ),
+              if (winner) const Icon(Icons.check_circle),
+            ],
+          ),
+        ),
+      );
+
+  String _moveLabel(String? move) {
+    final s = context.s;
+    return switch (move) {
+      'rock' => s.battleRock,
+      'paper' => s.battlePaper,
+      'scissors' => s.battleScissors,
+      _ => '—',
+    };
   }
 
   Widget _question(Map<String, dynamic> state) {
@@ -649,11 +961,15 @@ class _BattleScreenState extends State<BattleScreen> {
     );
   }
 
-  Future<void> _confirmForfeit() async {
+  Future<void> _confirmForfeit({bool cancelRoom = false}) async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(context.s.battleForfeitConfirm),
+        title: Text(
+          cancelRoom
+              ? context.s.battleCancelRoomConfirm
+              : context.s.battleForfeitConfirm,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -661,7 +977,9 @@ class _BattleScreenState extends State<BattleScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(context.s.battleForfeit),
+            child: Text(
+              cancelRoom ? context.s.battleCancelRoom : context.s.battleForfeit,
+            ),
           ),
         ],
       ),

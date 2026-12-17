@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:bible_track/data/battle_repository.dart';
 import 'package:bible_track/data/settings_controller.dart';
 import 'package:bible_track/features/battle/battle_screen.dart';
 import 'package:bible_track/settings_scope.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -30,7 +30,9 @@ void main() {
     await tempDir.delete(recursive: true);
   });
 
-  testWidgets('host can create a room and see its share code', (tester) async {
+  testWidgets('host setup is separate and creates a six-character share code', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       SettingsScope(
         controller: settings,
@@ -38,11 +40,24 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Create a room'), findsOneWidget);
+    expect(find.byKey(const ValueKey('battle-create-room')), findsNothing);
+    expect(find.byKey(const ValueKey('battle-room-code-input')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('battle-host')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('battle-question-count')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('battle-create-room')));
     await tester.pumpAndSettle();
-    expect(find.text('ABCDEFGH2345'), findsOneWidget);
+    expect(find.text('ABC234'), findsOneWidget);
+    expect(find.byKey(const ValueKey('battle-copy-code')), findsOneWidget);
+    expect(find.text('Cancel room'), findsOneWidget);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (_) async => null);
+    await tester.tap(find.byKey(const ValueKey('battle-copy-code')));
+    await tester.pumpAndSettle();
+    expect(find.text('Room code copied'), findsOneWidget);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null);
     expect(repository.createCalls, 1);
   });
 
@@ -64,7 +79,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const ValueKey('battle-rps-rock')), findsOneWidget);
     expect(
-      tester.widget<OutlinedButton>(find.byKey(const ValueKey('battle-rps-rock'))).onPressed,
+      tester
+          .widget<OutlinedButton>(find.byKey(const ValueKey('battle-rps-rock')))
+          .onPressed,
       isNotNull,
     );
     expect(repository.lastRandomChoice, isTrue);
@@ -72,7 +89,27 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(repository.rpsCalls, 1);
-    expect(repository.current['status'], 'question_open');
+    expect(repository.current['status'], 'rps_reveal');
+    expect(find.byKey(const ValueKey('battle-rps-reveal')), findsOneWidget);
+    expect(find.text('Rock · Genesis'), findsOneWidget);
+    expect(find.text('Scissors · Exodus'), findsOneWidget);
+    expect(find.text('Genesis', skipOffstage: false), findsWidgets);
+    repository.current = {
+      ..._state('question_open'),
+      'question': {
+        'number': 1,
+        'prompt': 'Which option is correct?',
+        'options': ['Answer A', 'Answer B'],
+        'selected_option': null,
+        'deadline_at': DateTime.now()
+            .add(const Duration(seconds: 30))
+            .toIso8601String(),
+        'revealed': false,
+      },
+    };
+    repository.events.add(null);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byKey(const ValueKey('battle-answer-0')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -122,6 +159,42 @@ void main() {
     expect(find.text('Sign in to play Bible Battle.'), findsOneWidget);
     expect(repository.createCalls, 0);
   });
+
+  testWidgets(
+    'join screen accepts new six-character and legacy 12-character codes',
+    (tester) async {
+      await tester.pumpWidget(
+        SettingsScope(
+          controller: settings,
+          child: MaterialApp(home: BattleScreen(repository: repository)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('battle-join')));
+      await tester.pumpAndSettle();
+      final input = find.byKey(const ValueKey('battle-room-code-input'));
+      await tester.enterText(input, 'ABC234');
+      await tester.pump();
+      expect(
+        tester
+            .widget<OutlinedButton>(
+              find.byKey(const ValueKey('battle-join-room')),
+            )
+            .onPressed,
+        isNotNull,
+      );
+      await tester.enterText(input, 'ABCDEFGH2345');
+      await tester.pump();
+      expect(
+        tester
+            .widget<OutlinedButton>(
+              find.byKey(const ValueKey('battle-join-room')),
+            )
+            .onPressed,
+        isNotNull,
+      );
+    },
+  );
 }
 
 Map<String, dynamic> _state(String status) => {
@@ -168,12 +241,8 @@ class FakeBattleRepository implements BattleRepository {
     int questionCount,
   ) async {
     createCalls++;
-    current = {..._state('waiting_for_player'), 'room_code': 'ABCDEFGH2345'};
-    return BattleRoomCreation(
-      roomId: 'room-1',
-      code: 'ABCDEFGH2345',
-      state: current,
-    );
+    current = {..._state('waiting_for_player'), 'room_code': 'ABC234'};
+    return BattleRoomCreation(roomId: 'room-1', code: 'ABC234', state: current);
   }
 
   @override
@@ -210,17 +279,14 @@ class FakeBattleRepository implements BattleRepository {
   Future<Map<String, dynamic>> submitRps(String roomId, String choice) async {
     rpsCalls++;
     current = {
-      ..._state('question_open'),
-      'question': {
-        'number': 1,
-        'prompt': 'Which option is correct?',
-        'options': ['Answer A', 'Answer B'],
-        'selected_option': null,
-        'deadline_at': DateTime.now()
-            .add(const Duration(seconds: 30))
-            .toIso8601String(),
-        'revealed': false,
-      },
+      ..._state('rps_reveal'),
+      'my_rps_choice': 'rock',
+      'opponent_rps_choice': 'scissors',
+      'rps_result': 'player_1',
+      'rps_winner_slot': 1,
+      'my_book_id': 'gen',
+      'opponent_book_id': 'exo',
+      'selected_book_id': 'gen',
     };
     return current;
   }
