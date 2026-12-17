@@ -74,6 +74,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const ValueKey('battle-confirm-book')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('battle-book-choice')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choose randomly').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('battle-confirm-book')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -115,6 +119,137 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Correct!'), findsOneWidget);
     expect(find.text('Revealed explanation'), findsOneWidget);
+  });
+
+  testWidgets(
+    'unconfirmed book draft survives Realtime and locks after confirmation',
+    (tester) async {
+      repository.resumeState = {
+        ..._bookSelection(),
+        'state_version': 10,
+        'opponent_book_selected': false,
+      };
+      final pending = Completer<Map<String, dynamic>>();
+      repository.chooseCompleter = pending;
+      await tester.pumpWidget(
+        SettingsScope(
+          controller: settings,
+          child: MaterialApp(home: BattleScreen(repository: repository)),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final confirm = find.byKey(const ValueKey('battle-confirm-book'));
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await tester.tap(find.byKey(const ValueKey('battle-book-choice')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Genesis').last);
+      await tester.pumpAndSettle();
+
+      repository.setState({
+        ..._bookSelection(),
+        'state_version': 10,
+        'opponent_book_selected': false,
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Genesis'), findsOneWidget);
+
+      await tester.tap(confirm);
+      await tester.pump();
+      expect(find.text('Confirming…'), findsOneWidget);
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await tester.tap(confirm); // disabled while the first request is pending
+      expect(repository.chooseCalls, 1);
+
+      pending.complete({
+        ..._bookSelection(),
+        'my_book_id': 'gen',
+        'my_random': false,
+        'opponent_book_selected': false,
+        'state_version': 11,
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Confirmed'), findsOneWidget);
+      expect(find.text('Waiting for your opponent…'), findsOneWidget);
+      expect(find.text('Genesis'), findsOneWidget);
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      expect(repository.chooseCalls, 1);
+    },
+  );
+
+  testWidgets('confirmed selection is restored after reconnect', (
+    tester,
+  ) async {
+    repository.resumeState = {
+      ..._bookSelection(),
+      'my_book_id': 'gen',
+      'my_random': false,
+      'opponent_book_selected': false,
+      'state_version': 14,
+    };
+    await tester.pumpWidget(
+      SettingsScope(
+        controller: settings,
+        child: MaterialApp(home: BattleScreen(repository: repository)),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Genesis'), findsOneWidget);
+    expect(find.text('Confirmed'), findsOneWidget);
+    expect(
+      tester
+          .widget<DropdownButtonFormField<String>>(
+            find.byKey(const ValueKey('battle-book-choice')),
+          )
+          .onChanged,
+      isNull,
+    );
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.byKey(const ValueKey('battle-confirm-book')),
+          )
+          .onPressed,
+      isNull,
+    );
+  });
+
+  testWidgets('authoritative both-confirmed response advances to RPS', (
+    tester,
+  ) async {
+    repository.resumeState = {
+      ..._bookSelection(),
+      'state_version': 20,
+      'opponent_book_selected': false,
+    };
+    repository.chooseResponse = {
+      ..._state('rps_round'),
+      'state_version': 22,
+      'my_book_id': 'gen',
+      'my_random': false,
+      'opponent_book_selected': true,
+    };
+    await tester.pumpWidget(
+      SettingsScope(
+        controller: settings,
+        child: MaterialApp(home: BattleScreen(repository: repository)),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.byKey(const ValueKey('battle-book-choice')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Genesis').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('battle-confirm-book')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const ValueKey('battle-rps-rock')), findsOneWidget);
+    expect(repository.chooseCalls, 1);
   });
 
   testWidgets('resumed match renders the server question reveal', (
@@ -215,6 +350,7 @@ Map<String, dynamic> _state(String status) => {
   'opponent_book_selected': status != 'waiting_for_player',
   'my_rps_submitted': false,
   'scores': {'player1': 0, 'player2': 0},
+  'state_version': 1,
 };
 
 Map<String, dynamic> _bookSelection() => _state('book_selection');
@@ -223,7 +359,10 @@ class FakeBattleRepository implements BattleRepository {
   bool signedIn = true;
   int createCalls = 0;
   int rpsCalls = 0;
+  int chooseCalls = 0;
   bool lastRandomChoice = false;
+  Completer<Map<String, dynamic>>? chooseCompleter;
+  Map<String, dynamic>? chooseResponse;
   Map<String, dynamic>? resumeState;
   final events = StreamController<void>.broadcast();
   Map<String, dynamic> current = _state('waiting_for_player');
@@ -270,8 +409,12 @@ class FakeBattleRepository implements BattleRepository {
     String? bookId,
     required bool random,
   }) async {
+    chooseCalls++;
     lastRandomChoice = random;
-    current = _state('rps_round')..['my_random'] = random;
+    if (chooseCompleter != null) return chooseCompleter!.future;
+    current =
+        chooseResponse ??
+        {..._state('rps_round'), 'my_book_id': bookId, 'my_random': random};
     return current;
   }
 

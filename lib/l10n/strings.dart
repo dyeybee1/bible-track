@@ -72,8 +72,16 @@ class Strings {
   String get battleYou => _t('Ikaw', 'You');
   String get battleOpponent => _t('Kalaban', 'Opponent');
   String get battleChooseBook => _t('Pumili ng aklat', 'Choose a book');
+  String get battleSelectBookHint =>
+      _t('Pumili ng aklat o random', 'Select a book or choose randomly');
   String get battleRandomBook => _t('Pumili nang random', 'Choose randomly');
   String get battleSubmitBook => _t('Kumpirmahin ang aklat', 'Confirm book');
+  String get battleConfirmingBook => _t('Kinukumpirma…', 'Confirming…');
+  String get battleBookConfirmed => _t('Nakumpirma', 'Confirmed');
+  String get battleOpponentConfirmed =>
+      _t('Nakumpirma na ng kalaban', 'Opponent confirmed');
+  String get battleOpponentSelecting =>
+      _t('Pumipili pa ang kalaban', 'Opponent is still choosing');
   String get battleRpsTitle =>
       _t('Bato, papel, gunting', 'Rock, paper, scissors');
   String get battleRpsPrompt => _t('Piliin ang iyong tira', 'Choose your move');

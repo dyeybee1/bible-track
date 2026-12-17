@@ -39,6 +39,7 @@ class _BattleScreenState extends State<BattleScreen> {
   bool _working = false;
   bool _loading = true;
   bool _randomBook = false;
+  int? _stateVersion;
   bool _deadlineRefreshSent = false;
   String? _entryMode;
 
@@ -103,22 +104,43 @@ class _BattleScreenState extends State<BattleScreen> {
   Future<void> _applyState(Map<String, dynamic> state) async {
     if (!mounted) return;
     final roomId = state['room_id']?.toString();
+    final incomingVersion = (state['state_version'] as num?)?.toInt();
+    if (roomId != null &&
+        roomId == _roomId &&
+        incomingVersion != null &&
+        _stateVersion != null &&
+        incomingVersion < _stateVersion!) {
+      return;
+    }
+    final isNewRoom = roomId != null && roomId != _roomId;
+    final hasConfirmedBook = state['my_book_id'] is String;
+    final hasConfirmedRandom = state['my_random'] == true;
     setState(() {
       _state = Map<String, dynamic>.from(state);
       _entryMode = null;
       _roomId = roomId;
+      if (isNewRoom) {
+        _selectedBook = null;
+        _randomBook = false;
+      }
       _roomCode = state['room_code']?.toString() ?? _roomCode;
       _error = null;
       _deadlineRefreshSent = false;
       _language = (state['language'] as String?) ?? _language;
       _questionCount =
           (state['question_count'] as num?)?.toInt() ?? _questionCount;
-      if (state['my_book_id'] is String) {
+      _stateVersion = isNewRoom
+          ? incomingVersion
+          : (incomingVersion ?? _stateVersion);
+      // Server-confirmed choices replace the draft. An empty server field means
+      // "not confirmed" and must never erase a local, unsubmitted selection.
+      if (hasConfirmedBook) {
         _selectedBook = state['my_book_id'] as String;
+        _randomBook = false;
+      } else if (hasConfirmedRandom) {
+        _selectedBook = null;
+        _randomBook = true;
       }
-      _randomBook =
-          state['my_random'] == true ||
-          (state['status'] == 'book_selection' && state['my_book_id'] == null);
     });
     _heartbeatTimer?.cancel();
     if (roomId == null) return;
@@ -643,40 +665,60 @@ class _BattleScreenState extends State<BattleScreen> {
   Widget _bookSelection(Map<String, dynamic> state) {
     final s = context.s;
     final ids = _eligibleBooks;
+    final confirmed =
+        state['my_book_id'] is String || state['my_random'] == true;
+    const randomValue = '__battle_random__';
+    final selectedValue = confirmed
+        ? (state['my_random'] == true
+              ? randomValue
+              : state['my_book_id'] as String)
+        : (_randomBook ? randomValue : _selectedBook);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 12),
         if (ids.isEmpty) const LinearProgressIndicator(),
         if (ids.isNotEmpty)
-          DropdownButtonFormField<String?>(
+          DropdownButtonFormField<String>(
             key: const ValueKey('battle-book-choice'),
-            initialValue: _randomBook ? null : _selectedBook,
-            decoration: InputDecoration(labelText: s.battleChooseBook),
+            initialValue: selectedValue,
+            decoration: InputDecoration(
+              labelText: s.battleChooseBook,
+              hintText: s.battleSelectBookHint,
+              suffixIcon: confirmed
+                  ? Icon(
+                      Icons.check_circle,
+                      color: Theme.of(context).colorScheme.primary,
+                    )
+                  : null,
+            ),
             items: [
-              DropdownMenuItem<String?>(
-                value: null,
+              DropdownMenuItem<String>(
+                value: randomValue,
                 child: Text(s.battleRandomBook),
               ),
               ...ids.map(
-                (id) => DropdownMenuItem<String?>(
+                (id) => DropdownMenuItem<String>(
                   value: id,
                   child: Text(_bookName(id)),
                 ),
               ),
             ],
-            onChanged: _working
+            onChanged: _working || confirmed
                 ? null
                 : (value) => setState(() {
-                    _selectedBook = value;
-                    _randomBook = value == null;
+                    _selectedBook = value == randomValue ? null : value;
+                    _randomBook = value == randomValue;
                   }),
           ),
         if (ids.isNotEmpty) const SizedBox(height: 12),
         if (ids.isNotEmpty)
           FilledButton(
             key: const ValueKey('battle-confirm-book'),
-            onPressed: _working
+            onPressed:
+                _working ||
+                    confirmed ||
+                    (ids.isNotEmpty && !_randomBook && _selectedBook == null)
                 ? null
                 : () => _run(
                     () => _repository.chooseBook(
@@ -685,10 +727,28 @@ class _BattleScreenState extends State<BattleScreen> {
                       random: _randomBook,
                     ),
                   ),
-            child: Text(s.battleSubmitBook),
+            child: _working
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(s.battleConfirmingBook),
+                    ],
+                  )
+                : Text(confirmed ? s.battleBookConfirmed : s.battleSubmitBook),
           ),
+        if (confirmed && state['opponent_book_selected'] != true)
+          Text(s.battleWaitingOpponent, textAlign: TextAlign.center),
         if (state['opponent_book_selected'] == true)
-          Text(s.battleWaitingOpponent),
+          Text(
+            confirmed ? s.battleOpponentConfirmed : s.battleOpponentSelecting,
+            textAlign: TextAlign.center,
+          ),
       ],
     );
   }
