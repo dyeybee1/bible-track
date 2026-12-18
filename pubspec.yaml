@@ -89,6 +89,15 @@ flutter:
   uses-material-design: true
 
   fonts:
+    - family: BattleLora
+      fonts:
+        - asset: assets/fonts/Lora.ttf
+          weight: 600
+        - asset: assets/fonts/Lora.ttf
+          weight: 700
+    - family: BattleSymbolsOutlined
+      fonts:
+        - asset: assets/fonts/BattleSymbolsOutlined.ttf
     - family: Newsreader
       fonts:
         - asset: assets/fonts/Newsreader.ttf

@@ -1,0 +1,243 @@
+<!DOCTYPE html><html lang="tl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>02 · Host Battle Setup — Bible Track</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0D5B43',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#084532',
+        'on-primary-dark': '#FFFFFF',
+        'primary-container': '#E5F3EB',
+        'on-primary-container': '#084532',
+        'surface': '#F8F6F0',
+        'on-surface': '#15231E',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#15231E',
+        'surface-subtle': '#F1EFE8',
+        'on-surface-subtle': '#636F6A',
+        'on-surface-variant': '#68746F',
+        'outline': '#E0E7E1',
+        'outline-strong': '#C5D1C8',
+        'accent-gold': '#D4A64A',
+        'on-accent-gold': '#15231E',
+        'accent-gold-container': '#FBF5E6',
+        'on-accent-gold-container': '#6E5014',
+        'success': '#2E7D32',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F5E9',
+        'on-success-container': '#1B5E20',
+        'error': '#C94B4B',
+        'on-error': '#FFFFFF',
+        'error-container': '#FDECEC',
+        'on-error-container': '#7F2323',
+        'warning': '#E9A23B',
+        'on-warning': '#15231E',
+        'warning-container': '#FEF5E7',
+        'on-warning-container': '#734B0B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Lora"', 'sans-serif'],
+        'headline': ['"Lora"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Top Bar -->
+    <header class="px-page-margin pt-gutter-md pb-gutter-sm flex items-center gap-gutter-sm">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Bumalik sa Labanan" class="w-12 h-12 rounded-full bg-surface-card text-on-surface border border-outline hover:bg-surface-subtle transition-colors duration-state-change inline-flex items-center justify-center shadow-sm">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+      </button>
+      <div class="flex flex-col">
+        <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Mag-host ng laban</h1>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">I-setup ang iyong kuwarto bago mag-imbita</p>
+      </div>
+    </header>
+
+    <!-- Main Configuration -->
+    <main class="px-page-margin py-gutter-md flex-1 flex flex-col gap-gutter-lg">
+      <!-- Question Count Selection -->
+      <section class="bg-surface-card border border-outline rounded-lg p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">quiz</span>
+          </div>
+          <div class="flex flex-col">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Bilang ng tanong</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Piliin kung ilang tanong sa laban</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-gutter-sm" role="radiogroup" aria-label="Bilang ng tanong">
+          <button type="button" data-count="5" class="count-opt min-h-[56px] rounded-md border-2 border-primary bg-primary-container text-on-primary-container flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change">
+            <span class="font-title text-title-lg tabular-nums" data-design-text-token="title-lg">5</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Mabilis</span>
+          </button>
+          <button type="button" data-count="10" class="count-opt min-h-[56px] rounded-md border border-outline bg-surface-card text-on-surface hover:border-outline-strong flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change">
+            <span class="font-title text-title-lg tabular-nums" data-design-text-token="title-lg">10</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Katamtaman</span>
+          </button>
+          <button type="button" data-count="15" class="count-opt min-h-[56px] rounded-md border border-outline bg-surface-card text-on-surface hover:border-outline-strong flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change">
+            <span class="font-title text-title-lg tabular-nums" data-design-text-token="title-lg">15</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Mahaba</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Question Language Selection -->
+      <section class="bg-surface-card border border-outline rounded-lg p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">translate</span>
+          </div>
+          <div class="flex flex-col">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Wika ng tanong</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Wikang gagamitin sa mga tanong at sagot</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm" role="radiogroup" aria-label="Wika ng tanong">
+          <button type="button" data-lang="Filipino" class="lang-opt min-h-[56px] px-gutter-md rounded-md border-2 border-primary bg-primary-container text-on-primary-container flex items-center justify-between transition-colors duration-state-change">
+            <span class="font-title text-title-md" data-design-text-token="title-md">Filipino</span>
+            <span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          </button>
+          <button type="button" data-lang="English" class="lang-opt min-h-[56px] px-gutter-md rounded-md border border-outline bg-surface-card text-on-surface hover:border-outline-strong flex items-center justify-between transition-colors duration-state-change">
+            <span class="font-title text-title-md" data-design-text-token="title-md">English</span>
+            <span class="material-symbols-outlined text-[20px] text-outline-strong" aria-hidden="true">radio_button_unchecked</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Compact Battle Settings Summary -->
+      <section class="bg-surface-subtle border border-outline rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <span class="font-label text-label-md text-on-surface-subtle" data-design-text-token="label-md">Buod ng laban</span>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">group</span>
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">2 Manlalaro</span>
+          </div>
+          <span id="summary-pill" class="px-3 py-1 rounded-full bg-surface-card border border-outline font-label text-label-sm text-on-surface tabular-nums" data-design-text-token="label-sm">
+            5 Tanong · Filipino
+          </span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Primary Bottom Action -->
+    <footer class="px-page-margin py-gutter-md border-t border-outline bg-surface">
+      <!-- COMPONENT: button-with-icon -->
+      <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="min-h-[52px] w-full px-gutter-lg py-3.5 rounded-md bg-primary text-on-primary hover:bg-primary-dark active:scale-[0.99] transition-colors duration-state-change inline-flex items-center justify-center gap-gutter-sm shadow-sm">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add_link</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Gumawa ng kuwarto</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    let selectedCount = '5';
+    let selectedLang = 'Filipino';
+    const summaryPill = document.getElementById('summary-pill');
+
+    function updateSummary() {
+      summaryPill.textContent = `${selectedCount} Tanong · ${selectedLang}`;
+    }
+
+    document.querySelectorAll('.count-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedCount = btn.dataset.count;
+        document.querySelectorAll('.count-opt').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'count-opt min-h-[56px] rounded-md border-2 border-primary bg-primary-container text-on-primary-container flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change'
+            : 'count-opt min-h-[56px] rounded-md border border-outline bg-surface-card text-on-surface hover:border-outline-strong flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change';
+        });
+        updateSummary();
+      });
+    });
+
+    document.querySelectorAll('.lang-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedLang = btn.dataset.lang;
+        document.querySelectorAll('.lang-opt').forEach(b => {
+          const active = b === btn;
+          const icon = b.querySelector('.material-symbols-outlined');
+          b.className = active
+            ? 'lang-opt min-h-[56px] px-gutter-md rounded-md border-2 border-primary bg-primary-container text-on-primary-container flex items-center justify-between transition-colors duration-state-change'
+            : 'lang-opt min-h-[56px] px-gutter-md rounded-md border border-outline bg-surface-card text-on-surface hover:border-outline-strong flex items-center justify-between transition-colors duration-state-change';
+          icon.textContent = active ? 'check_circle' : 'radio_button_unchecked';
+          icon.style.fontVariationSettings = active ? "'FILL' 1" : "'FILL' 0";
+          icon.className = active ? 'material-symbols-outlined text-[20px] text-primary' : 'material-symbols-outlined text-[20px] text-outline-strong';
+        });
+        updateSummary();
+      });
+    });
+  </script>
+
+
+</body></html>

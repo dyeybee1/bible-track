@@ -1,0 +1,272 @@
+<!DOCTYPE html><html lang="tl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>01 · Bible Battle Home — Bible Track</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0D5B43',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#084532',
+        'on-primary-dark': '#FFFFFF',
+        'primary-container': '#E5F3EB',
+        'on-primary-container': '#084532',
+        'surface': '#F8F6F0',
+        'on-surface': '#15231E',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#15231E',
+        'surface-subtle': '#F1EFE8',
+        'on-surface-subtle': '#636F6A',
+        'on-surface-variant': '#68746F',
+        'outline': '#E0E7E1',
+        'outline-strong': '#C5D1C8',
+        'accent-gold': '#D4A64A',
+        'on-accent-gold': '#15231E',
+        'accent-gold-container': '#FBF5E6',
+        'on-accent-gold-container': '#6E5014',
+        'success': '#2E7D32',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F5E9',
+        'on-success-container': '#1B5E20',
+        'error': '#C94B4B',
+        'on-error': '#FFFFFF',
+        'error-container': '#FDECEC',
+        'on-error-container': '#7F2323',
+        'warning': '#E9A23B',
+        'on-warning': '#15231E',
+        'warning-container': '#FEF5E7',
+        'on-warning-container': '#734B0B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Lora"', 'sans-serif'],
+        'headline': ['"Lora"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-surface flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top App Header -->
+    <header class="px-page-margin pt-gutter-md pb-gutter-sm flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-sm" aria-hidden="true">
+          <svg viewBox="0 0 32 32" class="w-6 h-6" fill="none">
+            <path d="M16 12C13 9.5 9.5 9.5 7 10.5V22.5C9.5 21.5 13 21.5 16 24C19 21.5 22.5 21.5 25 22.5V10.5C22.5 9.5 19 9.5 16 12Z" fill="#FFFFFF"></path>
+            <path d="M16 11.5C15.5 8 13 6 10.5 6.5C11.5 9 13.5 10.5 16 11.5Z" fill="#E5F3EB"></path>
+            <path d="M16 11.5C16.5 8 19 6 21.5 6.5C20.5 9 18.5 10.5 16 11.5Z" fill="#E5F3EB"></path>
+          </svg>
+        </div>
+        <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Bible Track</span>
+      </div>
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Profile ng manlalaro" class="w-12 h-12 rounded-full bg-surface-card text-on-surface border border-outline hover:bg-surface-subtle transition-colors duration-state-change ease-state-change inline-flex items-center justify-center shadow-sm">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin flex-1 flex flex-col gap-gutter-md">
+      <!-- Hero Banner Card -->
+      <section class="bg-surface-card border border-outline rounded-xl p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs flex-1">
+          <h1 class="font-display text-display-lg-mobile text-on-surface text-balance" data-design-text-token="display-lg-mobile">Bible Battle</h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Subukin ang iyong kaalaman sa Salita ng Diyos.
+          </p>
+        </div>
+        <div class="w-16 h-16 shrink-0 rounded-lg bg-primary-container flex items-center justify-center border border-outline" aria-hidden="true">
+          <span class="material-symbols-outlined text-[34px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">menu_book</span>
+        </div>
+      </section>
+
+      <!-- Personal Statistics (3 Compact Cards) -->
+      <section aria-labelledby="stats-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 id="stats-heading" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Aking estadistika</h2>
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Kabuuang tala</span>
+        </div>
+        <div class="grid grid-cols-3 gap-gutter-sm items-stretch">
+          <article class="bg-surface-card border border-outline rounded-md p-gutter-sm shadow-sm flex flex-col items-center justify-center text-center gap-gutter-xs h-full">
+            <div class="w-9 h-9 rounded-full bg-accent-gold-container text-on-accent-gold-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">emoji_events</span>
+            </div>
+            <span class="font-display text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">4</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Panalo</span>
+          </article>
+
+          <article class="bg-surface-card border border-outline rounded-md p-gutter-sm shadow-sm flex flex-col items-center justify-center text-center gap-gutter-xs h-full">
+            <div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">sports_esports</span>
+            </div>
+            <span class="font-display text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">7</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Mga laro</span>
+          </article>
+
+          <article class="bg-surface-card border border-outline rounded-md p-gutter-sm shadow-sm flex flex-col items-center justify-center text-center gap-gutter-xs h-full">
+            <div class="w-9 h-9 rounded-full bg-success-container text-on-success-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            </div>
+            <span class="font-display text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">24</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Tamang sagot</span>
+          </article>
+        </div>
+      </section>
+
+      <!-- Primary & Secondary Battle Actions -->
+      <section class="flex flex-col gap-gutter-sm">
+        <!-- COMPONENT: button-with-icon -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="min-h-[52px] w-full px-gutter-lg py-3.5 rounded-md bg-primary text-on-primary hover:bg-primary-dark active:scale-[0.99] transition-colors duration-state-change ease-state-change inline-flex items-center justify-center gap-gutter-sm shadow-sm">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add_link</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Mag-host ng laban</span>
+        </button>
+
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-[52px] w-full px-gutter-lg py-3.5 rounded-md bg-surface-card text-primary border border-outline-strong hover:bg-primary-container active:scale-[0.99] transition-colors duration-state-change ease-state-change inline-flex items-center justify-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">login</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Sumali sa laban</span>
+        </button>
+      </section>
+
+      <!-- Expandable Leaderboard -->
+      <section class="bg-surface-card border border-outline rounded-lg p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+        <button id="leaderboard-toggle" type="button" aria-expanded="true" aria-controls="leaderboard-list" class="min-h-[48px] w-full flex items-center justify-between gap-gutter-sm text-left">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[22px] text-accent-gold" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">military_tech</span>
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Nangungunang manlalaro</h2>
+          </div>
+          <span id="leaderboard-chevron" class="material-symbols-outlined text-[22px] text-on-surface-variant transition-transform duration-state-change">expand_less</span>
+        </button>
+
+        <div id="leaderboard-list" class="flex flex-col divide-y divide-outline">
+          <div class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-7 h-7 rounded-full bg-accent-gold-container text-on-accent-gold-container border border-accent-gold/40 inline-flex items-center justify-center font-label text-label-sm tabular-nums" data-design-text-token="label-sm">1</span>
+              <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">BR</div>
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Bry</span>
+                <span class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">Panalo: 8 · Tamang sagot: 38</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-accent-gold" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">workspace_premium</span>
+          </div>
+
+          <div class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-7 h-7 rounded-full bg-surface-subtle text-on-surface-subtle inline-flex items-center justify-center font-label text-label-sm tabular-nums" data-design-text-token="label-sm">2</span>
+              <div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">MA</div>
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Maria</span>
+                <span class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">Panalo: 6 · Tamang sagot: 31</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-7 h-7 rounded-full bg-surface-subtle text-on-surface-subtle inline-flex items-center justify-center font-label text-label-sm tabular-nums" data-design-text-token="label-sm">3</span>
+              <div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">JN</div>
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Joshua</span>
+                <span class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">Panalo: 5 · Tamang sagot: 27</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation (3 Tabs) -->
+    <nav aria-label="Pangunahing nabigasyon" class="fixed bottom-0 inset-x-0 z-30 flex justify-center px-page-margin pb-gutter-md pointer-events-none">
+      <div class="w-full max-w-md bg-surface-card border border-outline rounded-xl shadow-md px-gutter-sm py-1.5 grid grid-cols-3 gap-gutter-xs pointer-events-auto">
+        <a href="#" class="min-h-[48px] rounded-md flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:bg-surface-subtle transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu_book</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Mga Libro</span>
+        </a>
+        <a href="#" class="min-h-[48px] rounded-md flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:bg-surface-subtle transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">emoji_events</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Ranggo</span>
+        </a>
+        <a href="#" aria-current="page" class="min-h-[48px] rounded-md bg-primary-container text-on-primary-container flex flex-col items-center justify-center gap-0.5">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">sports_esports</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Labanan</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    const toggleBtn = document.getElementById('leaderboard-toggle');
+    const list = document.getElementById('leaderboard-list');
+    const chevron = document.getElementById('leaderboard-chevron');
+    toggleBtn.addEventListener('click', () => {
+      const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+      toggleBtn.setAttribute('aria-expanded', String(!expanded));
+      list.hidden = expanded;
+      chevron.textContent = expanded ? 'expand_more' : 'expand_less';
+    });
+  </script>
+
+
+</body></html>

@@ -74,6 +74,32 @@ class Strings {
   String get battleChooseBook => _t('Pumili ng aklat', 'Choose a book');
   String get battleSelectBookHint =>
       _t('Pumili ng aklat o random', 'Select a book or choose randomly');
+  String get battleBookRule => _t(
+    'Ang aklat ng mananalo sa Bato, Papel, Gunting ang pinagmulan ng mga tanong.',
+    'The rock–paper–scissors winner’s book supplies the questions.',
+  );
+  String get battleSearchBooks =>
+      _t('Maghanap ng aklat sa Bibliya…', 'Search Bible books…');
+  String get battleNoBooksFound =>
+      _t('Walang tumugmang aklat.', 'No matching books.');
+  String get battleRandomHint =>
+      _t('Ang server ang pipili ng aklat.', 'The server chooses a book.');
+  String battleDraftChoice(String book) => _t(
+    'Napili: $book (hindi pa kumpirmado)',
+    'Selected: $book (not confirmed)',
+  );
+  String get battleBeatsScissors =>
+      _t('Tinatalo ang gunting', 'Beats scissors');
+  String get battleBeatsRock => _t('Tinatalo ang bato', 'Beats rock');
+  String get battleBeatsPaper => _t('Tinatalo ang papel', 'Beats paper');
+  String get battleSendingMove =>
+      _t('Ipinapadala ang tira…', 'Submitting move…');
+  String get battleOpponentSubmitted =>
+      _t('Nakapagpasa na ang kalaban', 'Opponent submitted');
+  String get battleQuestionsSoon =>
+      _t('Magsisimula na ang mga tanong', 'Questions begin soon');
+  String battleSecondsRemaining(int seconds) =>
+      _t('$seconds segundo ang natitira', '$seconds seconds remaining');
   String get battleRandomBook => _t('Pumili nang random', 'Choose randomly');
   String get battleSubmitBook => _t('Kumpirmahin ang aklat', 'Confirm book');
   String get battleConfirmingBook => _t('Kinukumpirma…', 'Confirming…');
@@ -91,12 +117,107 @@ class Strings {
   String get battleWaitingOpponent =>
       _t('Naghihintay sa kalaban…', 'Waiting for your opponent…');
   String get battleQuestion => _t('Tanong', 'Question');
+  String battleQuestionProgress(int? number, int? total) => _t(
+    'Tanong ${number ?? '—'} / ${total ?? '—'}',
+    'Question ${number ?? '—'} / ${total ?? '—'}',
+  );
+  String get battleCorrectAnswer => _t('Tamang sagot', 'Correct answer');
+  String get battleYourAnswer => _t('Iyong sagot', 'Your answer');
+  String get battleAnswerSubmitted =>
+      _t('Naisumite ang sagot', 'Answer submitted');
+  String get battleSubmittingAnswer =>
+      _t('Isinusumite ang sagot…', 'Submitting answer…');
+  String get battleAwaitingAcknowledgement => _t(
+    'Hinihintay ang kumpirmasyon ng server.',
+    'Waiting for server acknowledgement.',
+  );
+  String get battleServerRevealHint => _t(
+    'Ipapakita ang sagot kapag inihayag ito ng server.',
+    'The answer appears when the server reveals the question.',
+  );
+  String get battleAwaitingServer =>
+      _t('Hinihintay ang update ng server.', 'Waiting for a server update.');
+  String get battleAnswerHint => _t(
+    'Piliin ang iyong sagot bago maubos ang oras.',
+    'Choose your answer before time runs out.',
+  );
+  String get battleNoAnswerRecorded =>
+      _t('Walang naitalang sagot', 'No answer recorded');
+  String get battleAnswerRevealed =>
+      _t('Inihayag na ang sagot', 'Answer revealed');
+  String get battleExplanation => _t('Paliwanag', 'Explanation');
+  String battleNextStageIn(int seconds) =>
+      _t('Susunod na yugto sa ${seconds}s…', 'Next stage in ${seconds}s…');
   String get battleCorrect => _t('Tama!', 'Correct!');
   String get battleIncorrect =>
       _t('Subukan sa susunod.', 'Not quite. Try the next one.');
   String get battleScore => _t('Iskor', 'Score');
   String get battleNext => _t('Susunod na tanong', 'Next question');
   String get battleNextRound => _t('Susunod na round', 'Next round');
+  String get battleResults => _t('Resulta ng laban', 'Battle results');
+  String get battleResultEncouragement => _t(
+    'Patuloy na lumago sa kaalaman ng Salita ng Diyos.',
+    'Keep growing in your knowledge of God’s Word.',
+  );
+  String get battleForfeitResultHint => _t(
+    'Natapos ang laban sa pagsuko o pagkawala ng aktibong manlalaro.',
+    'The match ended by forfeit.',
+  );
+  String get battleConfiguredQuestions =>
+      _t('Itinakdang mga tanong', 'Questions configured');
+  String get battleResultUnavailable =>
+      _t('Hindi makuha ang resulta', 'Result unavailable');
+  String get battleResultUnavailableHint => _t(
+    'I-refresh upang makita ang pinakabagong estado ng laban.',
+    'Refresh to see the latest match state.',
+  );
+  String get battleScoresUnavailable =>
+      _t('Hindi makuha ang iskor', 'Scores unavailable');
+  String get battleScoresUnavailableHint => _t(
+    'Walang kabuuang iskor sa tugon ng server.',
+    'The server response does not contain the final totals.',
+  );
+  String get battleExpiredHint => _t(
+    'Lumipas na ang oras ng kuwarto. Bumalik sa lobby upang maglaro.',
+    'This room has expired. Return to the lobby to play.',
+  );
+  String get battleAbandonedHint => _t(
+    'Natigil ang laban nang walang panalo.',
+    'The match ended without a winner.',
+  );
+  String get battleLoadingHint => _t(
+    'Kinukuha ang kasalukuyang estado ng iyong laban.',
+    'Retrieving your current match state.',
+  );
+  String get battleSignInHint => _t(
+    'Mag-sign in sa iyong account upang magpatuloy.',
+    'Sign in to your account to continue.',
+  );
+  String get battleQuestionUnavailable =>
+      _t('Hindi makuha ang tanong', 'Question unavailable');
+  String get battleQuestionUnavailableHint => _t(
+    'Walang tanong sa kasalukuyang tugon. Subukang i-refresh ang laban.',
+    'The current response contains no question. Try refreshing the match.',
+  );
+  String get battleOpponentNotRecent => _t(
+    'Walang kamakailang update mula sa kalaban',
+    'No recent opponent update',
+  );
+  String get battleOpponentNotRecentHint => _t(
+    'Walang kamakailang aktibidad ng kalaban sa huling update ng server. Ang server ang magpapasya sa susunod na yugto.',
+    'The latest server snapshot shows no recent opponent activity. The server determines what happens next.',
+  );
+  String get battleForfeitHint => _t(
+    'Kapag sumuko ka, matatapos ang iyong kasalukuyang laban.',
+    'Forfeiting will end your current match.',
+  );
+  String get battleCancelRoomHint => _t(
+    'Isasara ang kuwartong ito. Maaari kang gumawa ng bago sa lobby.',
+    'This room will close. You can create another from the lobby.',
+  );
+  String get battleContinue =>
+      _t('Ipagpatuloy ang laban', 'Continue the match');
+  String get battleKeepWaiting => _t('Maghintay pa', 'Keep waiting');
   String get battleWon => _t('Panalo ka!', 'You won!');
   String get battleLost => _t('Panalo ang kalaban mo', 'Your opponent won');
   String get battleDraw => _t('Tabla ang laban', 'The match is a draw');
@@ -121,6 +242,78 @@ class Strings {
       _t('Walang aktibong laban.', 'There is no active match.');
   String get battleStats =>
       _t('Mga istatistika sa Battle', 'Battle statistics');
+
+  String get battleHomeStats => _t('Aking estadistika', 'My statistics');
+  String get battleAppName => 'Bible Track';
+  String get battleVersusShort => 'VS';
+  String get battleHeroHint => _t(
+    'Subukin ang iyong kaalaman sa Salita ng Diyos.',
+    'Test your knowledge of the Word of God.',
+  );
+  String get battleAllTime => _t('Kabuuang tala', 'All time');
+  String get battleNoRankings =>
+      _t('Wala pang tala ng manlalaro.', 'No player records yet.');
+  String get battleStatsLoading =>
+      _t('Kinukuha ang mga tala…', 'Loading records…');
+  String get battleStatsError =>
+      _t('Hindi makuha ang mga tala.', 'Could not load records.');
+  String get battleRetry => _t('Subukang muli', 'Try again');
+  String get battleBack => _t('Bumalik sa Labanan', 'Back to Battle');
+  String get battleHostHint => _t(
+    'I-setup ang iyong kuwarto bago mag-imbita',
+    'Set up your room before inviting a friend',
+  );
+  String get battleCountHint => _t(
+    'Piliin kung ilang tanong sa laban',
+    'Choose how many questions to play',
+  );
+  String battleCountPace(int count) => switch (count) {
+    5 => _t('Mabilis', 'Quick'),
+    10 => _t('Katamtaman', 'Medium'),
+    _ => _t('Mahaba', 'Long'),
+  };
+  String get battleLanguageHint => _t(
+    'Wikang gagamitin sa mga tanong at sagot',
+    'Language used for questions and answers',
+  );
+  String get battleSummary => _t('Buod ng laban', 'Match summary');
+  String get battleSettings => _t('Mga setting ng laban', 'Match settings');
+  String get battleTwoPlayers => _t('2 Manlalaro', '2 players');
+  String battleConfiguration(int count, String language) =>
+      '$count ${_t('Tanong', 'questions')} · $language';
+  String get battleCreating => _t('Ginagawa ang kuwarto…', 'Creating room…');
+  String get battleJoining => _t('Sumasali sa kuwarto…', 'Joining room…');
+  String get battleCancelling =>
+      _t('Kinakansela ang kuwarto…', 'Cancelling room…');
+  String get battleInvitation =>
+      _t('Makipaglaban sa kaibigan', 'Challenge a friend');
+  String get battleInvitationHint => _t(
+    'Ilagay ang code na ibinigay ng iyong kaibigan.',
+    'Enter the code your friend shared with you.',
+  );
+  String get battleCodeHelp => _t(
+    '6 o 12 character: A–H, J–N, P–Z at 2–9.',
+    '6 or 12 characters: A–H, J–N, P–Z and 2–9.',
+  );
+  String get battleCodeLengthError =>
+      _t('Kailangan ng 6 o 12 character.', 'Enter 6 or 12 characters.');
+  String battleCodeCounter(int count) =>
+      _t('$count character · 6 o 12', '$count characters · 6 or 12');
+  String get battlePaste => _t('I-paste ang code', 'Paste code');
+  String get battleClipboardEmpty =>
+      _t('Walang text sa clipboard.', 'The clipboard has no text.');
+  String get battleActionError => _t(
+    'Hindi nakumpleto ang kahilingan. Suriin ang detalye at subukang muli.',
+    'The request did not complete. Check the details and try again.',
+  );
+  String get battleHostSlot => _t('Host', 'Host');
+  String get battleInRoom => _t('Kasali sa kuwarto', 'In the room');
+  String get battleWaitingSlot => _t('Naghihintay', 'Waiting');
+  String get battleRoomSnapshot => _t(
+    'Batay sa huling estado ng kuwarto.',
+    'Based on the last room update.',
+  );
+  String get battleVersus => _t('Laban sa', 'Versus');
 
   // ---- books list ----
   String get booksTitle => _t('Mga Libro', 'Books');

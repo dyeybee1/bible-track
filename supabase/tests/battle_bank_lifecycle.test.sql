@@ -52,7 +52,7 @@ begin
   ) values (
     p_version, 'gen:001:001', 'gen', 1, 1,
     'Sample question?', array['Yes','No'], 0, 'Sample explanation.',
-    'Halimbawang tanong?', array['Oo','Hindi'], 0,
+    'Halimbawang tanong?', array['Oo','Hindi'],
     'Halimbawang paliwanag.', p_question_hash
   );
   insert into private.battle_book_eligibility (
@@ -100,7 +100,7 @@ select throws_ok(
     ) values (
       'v1-48ce99d3a283eafca9df6e5b2a7edd84fae81606c08287983ef8a73b57885f44',
       'gen:001:002', 'gen', 1, 2, 'Q2?', array['A','B'], 0, 'Why',
-      'T2?', array['Oo','Hindi'], 0, 'Bakit', repeat('0', 64)
+      'T2?', array['Oo','Hindi'], 'Bakit', repeat('0', 64)
     )$$,
   '55000', null,
   'a sealed bank rejects new question rows'

@@ -1,0 +1,317 @@
+<!DOCTYPE html><html lang="tl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>04 · Waiting Room — Bible Track</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0D5B43',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#084532',
+        'on-primary-dark': '#FFFFFF',
+        'primary-container': '#E5F3EB',
+        'on-primary-container': '#084532',
+        'surface': '#F8F6F0',
+        'on-surface': '#15231E',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#15231E',
+        'surface-subtle': '#F1EFE8',
+        'on-surface-subtle': '#636F6A',
+        'on-surface-variant': '#68746F',
+        'outline': '#E0E7E1',
+        'outline-strong': '#C5D1C8',
+        'accent-gold': '#D4A64A',
+        'on-accent-gold': '#15231E',
+        'accent-gold-container': '#FBF5E6',
+        'on-accent-gold-container': '#6E5014',
+        'success': '#2E7D32',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F5E9',
+        'on-success-container': '#1B5E20',
+        'error': '#C94B4B',
+        'on-error': '#FFFFFF',
+        'error-container': '#FDECEC',
+        'on-error-container': '#7F2323',
+        'warning': '#E9A23B',
+        'on-warning': '#15231E',
+        'warning-container': '#FEF5E7',
+        'on-warning-container': '#734B0B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Lora"', 'sans-serif'],
+        'headline': ['"Lora"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header + State Switcher -->
+    <header class="px-page-margin pt-gutter-md pb-gutter-sm flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center shadow-sm" aria-hidden="true">
+            <svg viewBox="0 0 32 32" class="w-5 h-5" fill="none">
+              <path d="M16 12C13 9.5 9.5 9.5 7 10.5V22.5C9.5 21.5 13 21.5 16 24C19 21.5 22.5 21.5 25 22.5V10.5C22.5 9.5 19 9.5 16 12Z" fill="#FFFFFF"></path>
+            </svg>
+          </div>
+          <h1 id="room-title" class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Naghihintay ng kalaban</h1>
+        </div>
+      </div>
+
+      <!-- Preview State Tabs -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Estado ng kuwarto">
+        <button type="button" data-state="waiting" class="state-tab px-3 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-sm shrink-0" data-design-text-token="label-sm">Naghihintay</button>
+        <button type="button" data-state="connected" class="state-tab px-3 py-1.5 rounded-full bg-surface-card border border-outline text-on-surface-variant font-label text-label-sm shrink-0" data-design-text-token="label-sm">Nakakonekta</button>
+        <button type="button" data-state="reconnecting" class="state-tab px-3 py-1.5 rounded-full bg-surface-card border border-outline text-on-surface-variant font-label text-label-sm shrink-0" data-design-text-token="label-sm">Kumokonekta muli</button>
+        <button type="button" data-state="cancelled" class="state-tab px-3 py-1.5 rounded-full bg-surface-card border border-outline text-on-surface-variant font-label text-label-sm shrink-0" data-design-text-token="label-sm">Kinansela</button>
+      </div>
+    </header>
+
+    <!-- Main Lobby Content -->
+    <main class="px-page-margin py-gutter-sm flex-1 flex flex-col gap-gutter-md">
+      <!-- Status Banner (for Reconnecting / Cancelled) -->
+      <div id="status-banner" hidden class="rounded-md p-gutter-sm flex items-center gap-gutter-sm border">
+        <span id="banner-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">sync</span>
+        <p id="banner-text" class="font-body text-body-md" data-design-text-token="body-md"></p>
+      </div>
+
+      <!-- Prominent Room Code Card -->
+      <section class="bg-surface-card border border-outline rounded-xl p-gutter-md shadow-sm flex flex-col items-center text-center gap-gutter-sm">
+        <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Code ng kuwarto</span>
+        <div class="w-full py-gutter-sm px-gutter-md rounded-md bg-primary-container border border-outline">
+          <span class="font-title text-display-lg-mobile text-primary tracking-widest tabular-nums" data-design-text-token="display-lg-mobile">3EAZ33</span>
+        </div>
+
+        <div class="w-full grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+          <button id="copy-code-btn" type="button" class="min-h-[48px] px-gutter-sm rounded-md bg-surface-subtle hover:bg-primary-container text-primary border border-outline inline-flex items-center justify-center gap-1.5 transition-colors duration-state-change">
+            <span id="copy-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+            <span id="copy-label" class="font-label text-label-md" data-design-text-token="label-md">Kopyahin ang code</span>
+          </button>
+          <button type="button" class="min-h-[48px] px-gutter-sm rounded-md bg-surface-subtle hover:bg-primary-container text-primary border border-outline inline-flex items-center justify-center gap-1.5 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Ibahagi ang code</span>
+          </button>
+        </div>
+
+        <p id="copy-feedback" hidden class="font-label text-label-sm text-on-success-container bg-success-container px-3 py-1 rounded-full" data-design-text-token="label-sm">
+          Nakopya na ang code!
+        </p>
+      </section>
+
+      <!-- Versus Player Slots -->
+      <section class="bg-surface-card border border-outline rounded-xl p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-gutter-sm">
+          <!-- Host Slot -->
+          <div class="flex flex-col items-center text-center gap-gutter-xs">
+            <div class="relative">
+              <div class="w-16 h-16 rounded-full bg-primary text-on-primary flex items-center justify-center font-title text-title-lg" data-design-text-token="title-lg">BR</div>
+              <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-success ring-2 ring-surface-card" aria-hidden="true"></span>
+            </div>
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Ikaw (Bry)</span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">
+              Konektado
+            </span>
+          </div>
+
+          <!-- Center VS Indicator -->
+          <div class="w-10 h-10 rounded-full bg-accent-gold-container text-on-accent-gold-container border border-accent-gold/40 flex items-center justify-center font-title text-label-md" data-design-text-token="label-md">
+            VS
+          </div>
+
+          <!-- Opponent Slot -->
+          <div class="flex flex-col items-center text-center gap-gutter-xs">
+            <div id="opp-avatar" class="w-16 h-16 rounded-full bg-surface-subtle border-2 border-dashed border-outline-strong text-on-surface-subtle flex items-center justify-center font-title text-title-lg">
+              <span class="material-symbols-outlined text-[28px]" aria-hidden="true">person_search</span>
+            </div>
+            <span id="opp-name" class="font-title text-title-md text-on-surface-variant" data-design-text-token="title-md">Kalaban</span>
+            <span id="opp-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">
+              Naghihintay
+            </span>
+          </div>
+        </div>
+
+        <p id="lobby-subtitle" class="font-body text-body-md text-on-surface-variant text-center pt-gutter-xs border-t border-outline" data-design-text-token="body-md">
+          Naghihintay na sumali ang iyong kaibigan...
+        </p>
+      </section>
+
+      <!-- Battle Settings Summary -->
+      <section class="bg-surface-subtle border border-outline rounded-lg p-gutter-md flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">tune</span>
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Mga setting ng laban</span>
+        </div>
+        <span class="font-label text-label-sm text-on-surface-subtle bg-surface-card px-3 py-1 rounded-full border border-outline tabular-nums" data-design-text-token="label-sm">
+          5 Tanong · Filipino
+        </span>
+      </section>
+    </main>
+
+    <!-- Bottom Action -->
+    <footer class="px-page-margin py-gutter-md border-t border-outline bg-surface">
+      <button id="cancel-room-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-[52px] w-full px-gutter-lg py-3.5 rounded-md bg-surface-card text-primary border border-outline-strong hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change inline-flex items-center justify-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">cancel</span>
+        <span id="cancel-btn-label" class="font-label text-label-lg" data-design-text-token="label-lg">Kanselahin ang kuwarto</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    const copyBtn = document.getElementById('copy-code-btn');
+    const copyFeedback = document.getElementById('copy-feedback');
+    copyBtn.addEventListener('click', () => {
+      copyFeedback.hidden = false;
+      setTimeout(() => { copyFeedback.hidden = true; }, 2500);
+    });
+
+    const states = {
+      waiting: {
+        title: 'Naghihintay ng kalaban',
+        bannerHidden: true,
+        oppHtml: '<span class="material-symbols-outlined text-[28px]" aria-hidden="true">person_search</span>',
+        oppClass: 'w-16 h-16 rounded-full bg-surface-subtle border-2 border-dashed border-outline-strong text-on-surface-variant flex items-center justify-center font-title text-title-lg',
+        oppName: 'Kalaban',
+        oppBadge: 'Naghihintay',
+        oppBadgeClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm',
+        subtitle: 'Naghihintay na sumali ang iyong kaibigan...',
+        btnLabel: 'Kanselahin ang kuwarto'
+      },
+      connected: {
+        title: 'Handa na ang laban!',
+        bannerHidden: false,
+        bannerClass: 'rounded-md p-gutter-sm flex items-center gap-gutter-sm border bg-success-container border-success/30 text-on-success-container',
+        bannerIcon: 'check_circle',
+        bannerText: 'Nakakonekta na si Maria. Papunta na sa pagpili ng libro...',
+        oppHtml: 'MA',
+        oppClass: 'w-16 h-16 rounded-full bg-primary-container text-on-primary-container border-2 border-success flex items-center justify-center font-title text-title-lg',
+        oppName: 'Maria',
+        oppBadge: 'Konektado',
+        oppBadgeClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm',
+        subtitle: 'Pumasok na ang kalaban sa kuwarto.',
+        btnLabel: 'Kanselahin ang kuwarto'
+      },
+      reconnecting: {
+        title: 'Kumokonekta muli...',
+        bannerHidden: false,
+        bannerClass: 'rounded-md p-gutter-sm flex items-center gap-gutter-sm border bg-warning-container border-warning/40 text-on-warning-container',
+        bannerIcon: 'sync',
+        bannerText: 'Humina ang koneksyon. Sinusubukang bumalik sa kuwarto...',
+        oppHtml: '<span class="material-symbols-outlined text-[28px]" aria-hidden="true">wifi_off</span>',
+        oppClass: 'w-16 h-16 rounded-full bg-surface-subtle border border-outline text-on-surface-variant flex items-center justify-center',
+        oppName: 'Kalaban',
+        oppBadge: 'Sinusuri',
+        oppBadgeClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm',
+        subtitle: 'Manatili sa screen habang ibinabalik ang koneksyon.',
+        btnLabel: 'Kanselahin ang kuwarto'
+      },
+      cancelled: {
+        title: 'Kinansela ang kuwarto',
+        bannerHidden: false,
+        bannerClass: 'rounded-md p-gutter-sm flex items-center gap-gutter-sm border bg-error-container border-error/30 text-on-error-container',
+        bannerIcon: 'cancel',
+        bannerText: 'Ang kuwartong ito ay isinara na at hindi na magagamit.',
+        oppHtml: '<span class="material-symbols-outlined text-[28px]" aria-hidden="true">close</span>',
+        oppClass: 'w-16 h-16 rounded-full bg-error-container text-on-error-container flex items-center justify-center',
+        oppName: 'Walang kalaban',
+        oppBadge: 'Isinara',
+        oppBadgeClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm',
+        subtitle: 'Maaari kang gumawa ng bagong kuwarto sa Labanan.',
+        btnLabel: 'Bumalik sa Labanan'
+      }
+    };
+
+    document.querySelectorAll('.state-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const s = states[tab.dataset.state];
+        document.querySelectorAll('.state-tab').forEach(t => {
+          t.className = t === tab
+            ? 'state-tab px-3 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-sm shrink-0'
+            : 'state-tab px-3 py-1.5 rounded-full bg-surface-card border border-outline text-on-surface-variant font-label text-label-sm shrink-0';
+        });
+        document.getElementById('room-title').textContent = s.title;
+        const banner = document.getElementById('status-banner');
+        banner.hidden = s.bannerHidden;
+        if (!s.bannerHidden) {
+          banner.className = s.bannerClass;
+          document.getElementById('banner-icon').textContent = s.bannerIcon;
+          document.getElementById('banner-text').textContent = s.bannerText;
+        }
+        const oppAvatar = document.getElementById('opp-avatar');
+        oppAvatar.className = s.oppClass;
+        oppAvatar.innerHTML = s.oppHtml;
+        document.getElementById('opp-name').textContent = s.oppName;
+        const oppBadge = document.getElementById('opp-badge');
+        oppBadge.className = s.oppBadgeClass;
+        oppBadge.textContent = s.oppBadge;
+        document.getElementById('lobby-subtitle').textContent = s.subtitle;
+        document.getElementById('cancel-btn-label').textContent = s.btnLabel;
+      });
+    });
+  </script>
+
+
+</body></html>

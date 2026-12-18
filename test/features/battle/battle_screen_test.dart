@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:bible_track/data/battle_repository.dart';
 import 'package:bible_track/data/settings_controller.dart';
 import 'package:bible_track/features/battle/battle_screen.dart';
+import 'package:bible_track/features/battle/widgets/battle_controls.dart';
 import 'package:bible_track/settings_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -46,11 +47,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('battle-question-count')), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('battle-create-room')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.byKey(const ValueKey('battle-create-room')));
     await tester.pumpAndSettle();
     expect(find.text('ABC234'), findsOneWidget);
     expect(find.byKey(const ValueKey('battle-copy-code')), findsOneWidget);
-    expect(find.text('Cancel room'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Cancel room'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Cancel room').hitTestable(), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1000));
+    await tester.pumpAndSettle();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, (_) async => null);
     await tester.tap(find.byKey(const ValueKey('battle-copy-code')));
@@ -76,15 +89,18 @@ void main() {
     expect(find.byKey(const ValueKey('battle-confirm-book')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('battle-book-choice')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Choose randomly').last);
-    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('battle-confirm-book')),
+    );
     await tester.tap(find.byKey(const ValueKey('battle-confirm-book')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const ValueKey('battle-rps-rock')), findsOneWidget);
     expect(
       tester
-          .widget<OutlinedButton>(find.byKey(const ValueKey('battle-rps-rock')))
+          .widget<BattleSelectionTile>(
+            find.byKey(const ValueKey('battle-rps-rock')),
+          )
           .onPressed,
       isNotNull,
     );
@@ -141,10 +157,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       final confirm = find.byKey(const ValueKey('battle-confirm-book'));
-      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
-      await tester.tap(find.byKey(const ValueKey('battle-book-choice')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Genesis').last);
+      expect(tester.widget<BattleButton>(confirm).onPressed, isNull);
+      await tester.ensureVisible(find.byKey(const ValueKey('battle-book-gen')));
+      await tester.tap(find.byKey(const ValueKey('battle-book-gen')));
       await tester.pumpAndSettle();
 
       repository.setState({
@@ -156,10 +171,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Genesis'), findsOneWidget);
 
+      await tester.ensureVisible(confirm);
       await tester.tap(confirm);
       await tester.pump();
       expect(find.text('Confirming…'), findsOneWidget);
-      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      expect(tester.widget<BattleButton>(confirm).onPressed, isNull);
       await tester.tap(confirm); // disabled while the first request is pending
       expect(repository.chooseCalls, 1);
 
@@ -175,7 +191,7 @@ void main() {
       expect(find.text('Confirmed'), findsOneWidget);
       expect(find.text('Waiting for your opponent…'), findsOneWidget);
       expect(find.text('Genesis'), findsOneWidget);
-      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      expect(tester.widget<BattleButton>(confirm).onPressed, isNull);
       expect(repository.chooseCalls, 1);
     },
   );
@@ -202,15 +218,15 @@ void main() {
     expect(find.text('Confirmed'), findsOneWidget);
     expect(
       tester
-          .widget<DropdownButtonFormField<String>>(
+          .widget<BattleSelectionTile>(
             find.byKey(const ValueKey('battle-book-choice')),
           )
-          .onChanged,
+          .onPressed,
       isNull,
     );
     expect(
       tester
-          .widget<FilledButton>(
+          .widget<BattleButton>(
             find.byKey(const ValueKey('battle-confirm-book')),
           )
           .onPressed,
@@ -241,10 +257,12 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.byKey(const ValueKey('battle-book-choice')));
+    await tester.ensureVisible(find.byKey(const ValueKey('battle-book-gen')));
+    await tester.tap(find.byKey(const ValueKey('battle-book-gen')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Genesis').last);
-    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('battle-confirm-book')),
+    );
     await tester.tap(find.byKey(const ValueKey('battle-confirm-book')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -312,7 +330,7 @@ void main() {
       await tester.pump();
       expect(
         tester
-            .widget<OutlinedButton>(
+            .widget<BattleButton>(
               find.byKey(const ValueKey('battle-join-room')),
             )
             .onPressed,
@@ -322,7 +340,7 @@ void main() {
       await tester.pump();
       expect(
         tester
-            .widget<OutlinedButton>(
+            .widget<BattleButton>(
               find.byKey(const ValueKey('battle-join-room')),
             )
             .onPressed,

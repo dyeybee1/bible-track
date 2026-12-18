@@ -1,0 +1,244 @@
+<!DOCTYPE html><html lang="tl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>06 · Bato, Papel, Gunting — Bible Track</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0D5B43',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#084532',
+        'on-primary-dark': '#FFFFFF',
+        'primary-container': '#E5F3EB',
+        'on-primary-container': '#084532',
+        'surface': '#F8F6F0',
+        'on-surface': '#15231E',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#15231E',
+        'surface-subtle': '#F1EFE8',
+        'on-surface-subtle': '#636F6A',
+        'on-surface-variant': '#68746F',
+        'outline': '#E0E7E1',
+        'outline-strong': '#C5D1C8',
+        'accent-gold': '#D4A64A',
+        'on-accent-gold': '#15231E',
+        'accent-gold-container': '#FBF5E6',
+        'on-accent-gold-container': '#6E5014',
+        'success': '#2E7D32',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F5E9',
+        'on-success-container': '#1B5E20',
+        'error': '#C94B4B',
+        'on-error': '#FFFFFF',
+        'error-container': '#FDECEC',
+        'on-error-container': '#7F2323',
+        'warning': '#E9A23B',
+        'on-warning': '#15231E',
+        'warning-container': '#FEF5E7',
+        'on-warning-container': '#734B0B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Lora"', 'sans-serif'],
+        'headline': ['"Lora"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header: Players & Unobtrusive Surrender -->
+    <header class="px-page-margin pt-gutter-md pb-gutter-sm flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">BR</div>
+          <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Ikaw</span>
+          <span class="font-label text-label-sm text-on-surface-subtle px-2 py-0.5 rounded-full bg-surface-subtle" data-design-text-token="label-sm">VS</span>
+          <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Maria</span>
+          <div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">MA</div>
+        </div>
+        <button type="button" aria-label="Sumuko sa laban" class="w-10 h-10 rounded-full bg-surface-card border border-outline text-on-surface-variant hover:text-on-error-container hover:bg-error-container inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">flag</span>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-0.5">
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Bato, Papel, Gunting</h1>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Piliin ang iyong tira para sa libro ng tanong.</p>
+        </div>
+
+        <!-- Circular Countdown Timer -->
+        <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+          <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="27" stroke="#E0E7E1" stroke-width="5" fill="none"></circle>
+            <circle cx="32" cy="32" r="27" stroke="#0D5B43" stroke-width="5" fill="none" stroke-dasharray="169.6" stroke-dashoffset="50" stroke-linecap="round"></circle>
+          </svg>
+          <span class="absolute font-title text-title-lg text-primary tabular-nums" data-design-text-token="title-lg">7s</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Move Selection Cards -->
+    <main class="px-page-margin py-gutter-sm flex-1 flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-gutter-sm">
+        <!-- Bato: Closed Fist Illustration -->
+        <button type="button" data-move="Bato" class="rps-card w-full min-h-[96px] rounded-xl bg-surface-card border border-outline hover:border-primary p-gutter-md shadow-sm flex items-center justify-between gap-gutter-md text-left transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-16 h-16 rounded-lg bg-primary-container text-primary flex items-center justify-center shrink-0">
+              <!-- Closed Fist SVG -->
+              <svg viewBox="0 0 48 48" class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="13" y="16" width="22" height="19" rx="7" fill="#FFFFFF"></rect>
+                <path d="M18 16v-3a2.5 2.5 0 0 1 5 0v3m0-3a2.5 2.5 0 0 1 5 0v3m0-2a2.5 2.5 0 0 1 5 0v4"></path>
+                <path d="M13 24h10a3 3 0 0 1 0 6h-5"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Bato</span>
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Natalo ang gunting</span>
+            </div>
+          </div>
+          <span class="rps-check material-symbols-outlined text-[24px] text-outline-strong" aria-hidden="true">radio_button_unchecked</span>
+        </button>
+
+        <!-- Papel: Open Palm Illustration (Pre-selected in demo) -->
+        <button type="button" data-move="Papel" class="rps-card w-full min-h-[96px] rounded-xl bg-primary-container border-2 border-primary p-gutter-md shadow-sm flex items-center justify-between gap-gutter-md text-left transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-16 h-16 rounded-lg bg-surface-card text-primary flex items-center justify-center shrink-0 border border-outline">
+              <!-- Open Palm SVG -->
+              <svg viewBox="0 0 48 48" class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 24V11a2 2 0 0 1 4 0v10m0-12a2 2 0 0 1 4 0v12m0-10a2 2 0 0 1 4 0v10m0-6a2 2 0 0 1 4 0v13c0 7-4.5 11-10 11h-2c-5 0-9-3.5-9-9v-7a2 2 0 0 1 4 0v3" fill="#FFFFFF"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-headline text-headline-md text-on-primary-container" data-design-text-token="headline-md">Papel</span>
+              <span class="font-body text-body-md text-on-primary-container/80" data-design-text-token="body-md">Natalo ang bato</span>
+            </div>
+          </div>
+          <span class="rps-check material-symbols-outlined text-[24px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+        </button>
+
+        <!-- Gunting: Two-finger Scissors Illustration -->
+        <button type="button" data-move="Gunting" class="rps-card w-full min-h-[96px] rounded-xl bg-surface-card border border-outline hover:border-primary p-gutter-md shadow-sm flex items-center justify-between gap-gutter-md text-left transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-16 h-16 rounded-lg bg-primary-container text-primary flex items-center justify-center shrink-0">
+              <!-- Two-Finger Victory/Scissors Hand SVG -->
+              <svg viewBox="0 0 48 48" class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 24L15 10a2.2 2.2 0 0 1 4.2-1l3.8 12 3.8-12A2.2 2.2 0 0 1 31 10l-3 14" fill="#FFFFFF"></path>
+                <rect x="16" y="23" width="16" height="14" rx="6" fill="#FFFFFF"></rect>
+                <path d="M26 24h5"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Gunting</span>
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Natalo ang papel</span>
+            </div>
+          </div>
+          <span class="rps-check material-symbols-outlined text-[24px] text-outline-strong" aria-hidden="true">radio_button_unchecked</span>
+        </button>
+      </div>
+
+      <!-- Locked Move & Opponent Status Card -->
+      <section id="rps-status-card" class="bg-surface-subtle border border-outline rounded-lg p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">lock</span>
+          <div class="flex flex-col">
+            <span id="move-lock-title" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Nakakandado na: Papel</span>
+            <span class="font-body text-body-md text-on-surface-subtle" data-design-text-token="body-md">Naghihintay sa tira ng kalaban...</span>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Naghihintay</span>
+      </section>
+    </main>
+
+    <footer class="px-page-margin py-gutter-sm text-center">
+      <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+        Hindi makikita ng kalaban ang iyong tira hangga&#39;t hindi pareho nakapili.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    const lockTitle = document.getElementById('move-lock-title');
+    document.querySelectorAll('.rps-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const move = card.dataset.move;
+        lockTitle.textContent = `Nakakandado na: ${move}`;
+        document.querySelectorAll('.rps-card').forEach(c => {
+          const active = c === card;
+          const icon = c.querySelector('.rps-check');
+          c.className = active
+            ? 'rps-card w-full min-h-[96px] rounded-xl bg-primary-container border-2 border-primary p-gutter-md shadow-sm flex items-center justify-between gap-gutter-md text-left transition-colors duration-state-change'
+            : 'rps-card w-full min-h-[96px] rounded-xl bg-surface-card border border-outline hover:border-primary p-gutter-md shadow-sm flex items-center justify-between gap-gutter-md text-left transition-colors duration-state-change';
+          icon.textContent = active ? 'check_circle' : 'radio_button_unchecked';
+          icon.style.fontVariationSettings = active ? "'FILL' 1" : "'FILL' 0";
+          icon.className = active ? 'rps-check material-symbols-outlined text-[24px] text-primary' : 'rps-check material-symbols-outlined text-[24px] text-outline-strong';
+        });
+      });
+    });
+  </script>
+
+
+</body></html>

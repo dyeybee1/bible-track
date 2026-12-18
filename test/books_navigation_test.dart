@@ -1,4 +1,5 @@
 import 'package:bible_track/widgets/floating_pill_nav.dart';
+import 'package:bible_track/features/battle/widgets/battle_navigation.dart';
 import 'package:bible_track/data/settings_controller.dart';
 import 'package:bible_track/features/books/chapter_screen.dart';
 import 'package:bible_track/features/spinner/spinner_screen.dart';
@@ -22,7 +23,9 @@ void main() {
   final hint = find.byKey(const ValueKey('spin-hint'));
   final chips = find.byKey(const ValueKey('testament-chips'));
   Finder nav(String label) => find.descendant(
-    of: find.byType(FloatingPillNav),
+    of: find.byWidgetPredicate(
+      (widget) => widget is FloatingPillNav || widget is BattleNavigation,
+    ),
     matching: find.text(label),
   );
 

@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="tl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>11 · Final Battle Results — Bible Track</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0D5B43',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#084532',
+        'on-primary-dark': '#FFFFFF',
+        'primary-container': '#E5F3EB',
+        'on-primary-container': '#084532',
+        'surface': '#F8F6F0',
+        'on-surface': '#15231E',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#15231E',
+        'surface-subtle': '#F1EFE8',
+        'on-surface-subtle': '#636F6A',
+        'on-surface-variant': '#68746F',
+        'outline': '#E0E7E1',
+        'outline-strong': '#C5D1C8',
+        'accent-gold': '#D4A64A',
+        'on-accent-gold': '#15231E',
+        'accent-gold-container': '#FBF5E6',
+        'on-accent-gold-container': '#6E5014',
+        'success': '#2E7D32',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F5E9',
+        'on-success-container': '#1B5E20',
+        'error': '#C94B4B',
+        'on-error': '#FFFFFF',
+        'error-container': '#FDECEC',
+        'on-error-container': '#7F2323',
+        'warning': '#E9A23B',
+        'on-warning': '#15231E',
+        'warning-container': '#FEF5E7',
+        'on-warning-container': '#734B0B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Lora"', 'sans-serif'],
+        'headline': ['"Lora"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Bar + Result Variant Switcher -->
+    <header class="px-page-margin pt-gutter-md pb-gutter-xs flex items-center justify-between gap-gutter-sm">
+      <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Resulta ng laban</span>
+      <div class="flex items-center gap-1" role="tablist" aria-label="Variante ng resulta">
+        <button type="button" data-end="win" class="end-tab px-2.5 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm" data-design-text-token="label-sm">Panalo</button>
+        <button type="button" data-end="lose" class="end-tab px-2.5 py-1 rounded-full bg-surface-card border border-outline text-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Natalo</button>
+        <button type="button" data-end="draw" class="end-tab px-2.5 py-1 rounded-full bg-surface-card border border-outline text-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Tabla</button>
+      </div>
+    </header>
+
+    <!-- Main Results -->
+    <main class="px-page-margin py-gutter-sm flex-1 flex flex-col gap-gutter-md">
+      <!-- Trophy & Main Heading -->
+      <section class="bg-surface-card border border-outline rounded-xl p-gutter-lg shadow-sm flex flex-col items-center text-center gap-gutter-sm">
+        <div id="trophy-wrap" class="w-16 h-16 rounded-full bg-accent-gold-container border border-accent-gold/50 text-on-accent-gold-container flex items-center justify-center">
+          <span id="trophy-icon" class="material-symbols-outlined text-[36px] text-accent-gold" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">emoji_events</span>
+        </div>
+        <h1 id="result-heading" class="font-display text-display-lg-mobile text-on-surface" data-design-text-token="display-lg-mobile">Panalo ka!</h1>
+        <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+          Patuloy na lumago sa kaalaman ng Salita ng Diyos.
+        </p>
+      </section>
+
+      <!-- Final Scoreboard -->
+      <section class="bg-surface-card border border-outline rounded-xl p-gutter-md shadow-sm grid grid-cols-[1fr_auto_1fr] items-center gap-gutter-sm">
+        <div class="flex flex-col items-center text-center gap-1">
+          <div class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">BR</div>
+          <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Ikaw</span>
+          <span id="score-p1" class="font-display text-display-lg-mobile text-primary tabular-nums" data-design-text-token="display-lg-mobile">3</span>
+        </div>
+
+        <span class="font-label text-label-md text-on-surface-subtle px-3 py-1 rounded-full bg-surface-subtle" data-design-text-token="label-md">Iskor</span>
+
+        <div class="flex flex-col items-center text-center gap-1">
+          <div class="w-12 h-12 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">MA</div>
+          <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Maria</span>
+          <span id="score-p2" class="font-display text-display-lg-mobile text-on-surface tabular-nums" data-design-text-token="display-lg-mobile">1</span>
+        </div>
+      </section>
+
+      <!-- Match Summary Metrics -->
+      <section class="bg-surface-card border border-outline rounded-xl p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Buod ng laban</h2>
+          <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">1 Samuel</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="rounded-md bg-surface-subtle p-gutter-sm flex flex-col">
+            <span class="font-label text-label-sm text-on-surface-subtle" data-design-text-token="label-sm">Bilang ng tanong</span>
+            <span class="font-title text-title-lg text-on-surface tabular-nums" data-design-text-token="title-lg">5</span>
+          </div>
+          <div class="rounded-md bg-success-container p-gutter-sm flex flex-col">
+            <span class="font-label text-label-sm text-on-success-container" data-design-text-token="label-sm">Tamang sagot</span>
+            <span id="stat-correct" class="font-title text-title-lg text-on-success-container tabular-nums" data-design-text-token="title-lg">3 (60%)</span>
+          </div>
+          <div class="rounded-md bg-surface-subtle p-gutter-sm flex flex-col">
+            <span class="font-label text-label-sm text-on-surface-subtle" data-design-text-token="label-sm">Maling sagot</span>
+            <span id="stat-wrong" class="font-title text-title-lg text-on-surface tabular-nums" data-design-text-token="title-lg">2</span>
+          </div>
+          <div class="rounded-md bg-surface-subtle p-gutter-sm flex flex-col">
+            <span class="font-label text-label-sm text-on-surface-subtle" data-design-text-token="label-sm">Hindi nasagutan</span>
+            <span class="font-title text-title-lg text-on-surface tabular-nums" data-design-text-token="title-lg">0</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Actions -->
+    <footer class="px-page-margin py-gutter-md border-t border-outline bg-surface flex flex-col gap-gutter-sm">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-[52px] w-full px-gutter-lg py-3.5 rounded-md bg-primary text-on-primary hover:bg-primary-dark transition-colors duration-state-change inline-flex items-center justify-center gap-gutter-sm shadow-sm">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Bumalik sa Labanan</span>
+      </button>
+
+      <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-[48px] w-full px-gutter-lg py-3 rounded-md bg-surface-card text-primary border border-outline-strong hover:bg-primary-container transition-colors duration-state-change inline-flex items-center justify-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">replay</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Maglaro muli</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    const endVariants = {
+      win: {
+        wrap: 'w-16 h-16 rounded-full bg-accent-gold-container border border-accent-gold/50 text-on-accent-gold-container flex items-center justify-center',
+        icon: 'emoji_events',
+        iconCls: 'material-symbols-outlined text-[36px] text-accent-gold',
+        heading: 'Panalo ka!',
+        p1: '3', p2: '1', correct: '3 (60%)', wrong: '2'
+      },
+      lose: {
+        wrap: 'w-16 h-16 rounded-full bg-primary-container border border-outline text-primary flex items-center justify-center',
+        icon: 'menu_book',
+        iconCls: 'material-symbols-outlined text-[34px] text-primary',
+        heading: 'Natalo ka.',
+        p1: '2', p2: '4', correct: '2 (40%)', wrong: '3'
+      },
+      draw: {
+        wrap: 'w-16 h-16 rounded-full bg-primary-container border border-outline text-primary flex items-center justify-center',
+        icon: 'handshake',
+        iconCls: 'material-symbols-outlined text-[34px] text-primary',
+        heading: 'Tabla ang laban!',
+        p1: '3', p2: '3', correct: '3 (60%)', wrong: '2'
+      }
+    };
+
+    document.querySelectorAll('.end-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.end-tab').forEach(t => {
+          t.className = t === tab
+            ? 'end-tab px-2.5 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm'
+            : 'end-tab px-2.5 py-1 rounded-full bg-surface-card border border-outline text-on-surface-variant font-label text-label-sm';
+        });
+        const v = endVariants[tab.dataset.end];
+        document.getElementById('trophy-wrap').className = v.wrap;
+        const ti = document.getElementById('trophy-icon');
+        ti.textContent = v.icon;
+        ti.className = v.iconCls;
+        document.getElementById('result-heading').textContent = v.heading;
+        document.getElementById('score-p1').textContent = v.p1;
+        document.getElementById('score-p2').textContent = v.p2;
+        document.getElementById('stat-correct').textContent = v.correct;
+        document.getElementById('stat-wrong').textContent = v.wrong;
+      });
+    });
+  </script>
+
+
+</body></html>

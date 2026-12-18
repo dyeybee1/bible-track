@@ -1,4 +1,5 @@
 import 'package:bible_track/data/account_controller.dart';
+import 'package:bible_track/data/battle_repository.dart';
 import 'package:bible_track/data/auth_service.dart';
 import 'package:bible_track/data/cloud_repository.dart';
 import 'package:bible_track/data/progress_controller.dart';
@@ -75,6 +76,7 @@ class LibraryFixture {
   }
 
   Widget app({
+    BattleRepository? battleRepository,
     bool spinner = false,
     bool dark = false,
     double scale = 1,
@@ -109,6 +111,7 @@ class LibraryFixture {
               account: account,
               cloud: cloud,
               quizRepo: quiz,
+              battleRepository: battleRepository,
             ),
     ),
   );

@@ -1,0 +1,294 @@
+<!DOCTYPE html><html lang="tl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>05 · Bible Book Selection — Bible Track</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0D5B43',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#084532',
+        'on-primary-dark': '#FFFFFF',
+        'primary-container': '#E5F3EB',
+        'on-primary-container': '#084532',
+        'surface': '#F8F6F0',
+        'on-surface': '#15231E',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#15231E',
+        'surface-subtle': '#F1EFE8',
+        'on-surface-subtle': '#636F6A',
+        'on-surface-variant': '#68746F',
+        'outline': '#E0E7E1',
+        'outline-strong': '#C5D1C8',
+        'accent-gold': '#D4A64A',
+        'on-accent-gold': '#15231E',
+        'accent-gold-container': '#FBF5E6',
+        'on-accent-gold-container': '#6E5014',
+        'success': '#2E7D32',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F5E9',
+        'on-success-container': '#1B5E20',
+        'error': '#C94B4B',
+        'on-error': '#FFFFFF',
+        'error-container': '#FDECEC',
+        'on-error-container': '#7F2323',
+        'warning': '#E9A23B',
+        'on-warning': '#15231E',
+        'warning-container': '#FEF5E7',
+        'on-warning-container': '#734B0B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Lora"', 'sans-serif'],
+        'headline': ['"Lora"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Focused Gameplay Header -->
+    <header class="px-page-margin pt-gutter-md pb-gutter-sm flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col">
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Pumili ng libro</h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Ang mananalo sa Bato, Papel, Gunting ang pipili ng pinagmulan ng mga tanong.
+          </p>
+        </div>
+        <button type="button" aria-label="Sumuko sa laban" class="w-10 h-10 rounded-full bg-surface-card border border-outline text-on-surface-variant hover:text-on-error-container hover:bg-error-container inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">flag</span>
+        </button>
+      </div>
+
+      <!-- State Preview Bar -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Estado ng pagpili">
+        <button type="button" data-flow="unselected" class="flow-tab px-2.5 py-1 rounded-full bg-surface-card border border-outline text-on-surface-variant font-label text-label-sm shrink-0" data-design-text-token="label-sm">Walang napili</button>
+        <button type="button" data-flow="selected" class="flow-tab px-2.5 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm shrink-0" data-design-text-token="label-sm">Napili</button>
+        <button type="button" data-flow="saving" class="flow-tab px-2.5 py-1 rounded-full bg-surface-card border border-outline text-on-surface-variant font-label text-label-sm shrink-0" data-design-text-token="label-sm">Sine-save</button>
+        <button type="button" data-flow="locked" class="flow-tab px-2.5 py-1 rounded-full bg-surface-card border border-outline text-on-surface-variant font-label text-label-sm shrink-0" data-design-text-token="label-sm">Nakumpirma</button>
+        <button type="button" data-flow="waiting" class="flow-tab px-2.5 py-1 rounded-full bg-surface-card border border-outline text-on-surface-variant font-label text-label-sm shrink-0" data-design-text-token="label-sm">Naghihintay</button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin py-gutter-xs flex-1 flex flex-col gap-gutter-md">
+      <!-- Search Field -->
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined absolute left-gutter-md text-on-surface-variant text-[20px]" aria-hidden="true">search</span>
+        <input id="book-search" type="search" placeholder="Maghanap ng libro sa Bibliya..." class="min-h-[48px] w-full rounded-md bg-surface-card border border-outline pl-11 pr-gutter-md py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20">
+      </div>
+
+      <!-- Testament Filter Pills -->
+      <div class="grid grid-cols-3 gap-gutter-xs" role="tablist" aria-label="Tipan">
+        <button type="button" data-testament="all" class="testament-btn min-h-[40px] rounded-md bg-primary-container text-on-primary-container border border-primary/30 font-label text-label-md" data-design-text-token="label-md">Lahat</button>
+        <button type="button" data-testament="old" class="testament-btn min-h-[40px] rounded-md bg-surface-card text-on-surface-variant border border-outline font-label text-label-md" data-design-text-token="label-md">Lumang Tipan</button>
+        <button type="button" data-testament="new" class="testament-btn min-h-[40px] rounded-md bg-surface-card text-on-surface-variant border border-outline font-label text-label-md" data-design-text-token="label-md">Bagong Tipan</button>
+      </div>
+
+      <!-- Prominent Random Book Option -->
+      <button type="button" data-book="Random na libro" class="book-card w-full min-h-[56px] rounded-lg bg-accent-gold-container/70 border border-accent-gold/50 px-gutter-md py-3 flex items-center justify-between gap-gutter-sm text-left transition-colors duration-state-change">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-accent-gold-container text-on-accent-gold-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shuffle</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Random na libro</span>
+            <span class="font-body text-body-md text-on-accent-gold-container" data-design-text-token="body-md">Awtomatikong pipili ng libro para sa iyo</span>
+          </div>
+        </div>
+        <span class="book-check material-symbols-outlined text-[22px] text-outline-strong" aria-hidden="true">radio_button_unchecked</span>
+      </button>
+
+      <!-- Scrollable Book Grid -->
+      <div id="book-list" class="grid grid-cols-2 gap-gutter-sm">
+        <button type="button" data-book="1 Samuel" data-testament="old" class="book-card min-h-[60px] rounded-md bg-primary-container border-2 border-primary p-gutter-sm flex items-center justify-between gap-gutter-xs text-left transition-colors duration-state-change">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-primary-container" data-design-text-token="title-md">1 Samuel</span>
+            <span class="font-label text-label-sm text-on-primary-container/80" data-design-text-token="label-sm">Lumang Tipan</span>
+          </div>
+          <span class="book-check material-symbols-outlined text-[22px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+        </button>
+
+        <button type="button" data-book="Genesis" data-testament="old" class="book-card min-h-[60px] rounded-md bg-surface-card border border-outline hover:border-outline-strong p-gutter-sm flex items-center justify-between gap-gutter-xs text-left transition-colors duration-state-change">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Genesis</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Lumang Tipan</span>
+          </div>
+          <span class="book-check material-symbols-outlined text-[22px] text-outline-strong" aria-hidden="true">radio_button_unchecked</span>
+        </button>
+
+        <button type="button" data-book="Mga Awit" data-testament="old" class="book-card min-h-[60px] rounded-md bg-surface-card border border-outline hover:border-outline-strong p-gutter-sm flex items-center justify-between gap-gutter-xs text-left transition-colors duration-state-change">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Mga Awit</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Lumang Tipan</span>
+          </div>
+          <span class="book-check material-symbols-outlined text-[22px] text-outline-strong" aria-hidden="true">radio_button_unchecked</span>
+        </button>
+
+        <button type="button" data-book="Mateo" data-testament="new" class="book-card min-h-[60px] rounded-md bg-surface-card border border-outline hover:border-outline-strong p-gutter-sm flex items-center justify-between gap-gutter-xs text-left transition-colors duration-state-change">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Mateo</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Bagong Tipan</span>
+          </div>
+          <span class="book-check material-symbols-outlined text-[22px] text-outline-strong" aria-hidden="true">radio_button_unchecked</span>
+        </button>
+
+        <button type="button" data-book="Mga Gawa" data-testament="new" class="book-card min-h-[60px] rounded-md bg-surface-card border border-outline hover:border-outline-strong p-gutter-sm flex items-center justify-between gap-gutter-xs text-left transition-colors duration-state-change">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Mga Gawa</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Bagong Tipan</span>
+          </div>
+          <span class="book-check material-symbols-outlined text-[22px] text-outline-strong" aria-hidden="true">radio_button_unchecked</span>
+        </button>
+
+        <button type="button" data-book="1 Corinto" data-testament="new" class="book-card min-h-[60px] rounded-md bg-surface-card border border-outline hover:border-outline-strong p-gutter-sm flex items-center justify-between gap-gutter-xs text-left transition-colors duration-state-change">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">1 Corinto</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Bagong Tipan</span>
+          </div>
+          <span class="book-check material-symbols-outlined text-[22px] text-outline-strong" aria-hidden="true">radio_button_unchecked</span>
+        </button>
+      </div>
+
+      <!-- Selection Status Banner -->
+      <div id="selection-status" class="rounded-md bg-surface-subtle border border-outline p-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span id="status-icon" class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">menu_book</span>
+          <span id="status-text" class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Napili: <strong class="font-title">1 Samuel</strong> (hindi pa kumpirmado)</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Confirmation Action -->
+    <footer class="px-page-margin py-gutter-md border-t border-outline bg-surface">
+      <button id="confirm-book-btn" type="button" class="min-h-[52px] w-full px-gutter-lg py-3.5 rounded-md bg-primary text-on-primary hover:bg-primary-dark transition-colors duration-state-change inline-flex items-center justify-center gap-gutter-sm shadow-sm">
+        <span id="confirm-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+        <span id="confirm-label" class="font-label text-label-lg" data-design-text-token="label-lg">Kumpirmahin ang napiling libro</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    const statusText = document.getElementById('status-text');
+    const statusIcon = document.getElementById('status-icon');
+    const confirmBtn = document.getElementById('confirm-book-btn');
+    const confirmLabel = document.getElementById('confirm-label');
+    const confirmIcon = document.getElementById('confirm-icon');
+
+    const flowStates = {
+      unselected: {
+        status: 'Pumili ng isang libro upang magpatuloy.',
+        icon: 'touch_app',
+        btnText: 'Kumpirmahin ang napiling libro',
+        btnDisabled: true
+      },
+      selected: {
+        status: 'Napili: 1 Samuel (hindi pa kumpirmado)',
+        icon: 'menu_book',
+        btnText: 'Kumpirmahin ang napiling libro',
+        btnDisabled: false
+      },
+      saving: {
+        status: 'Sine-save ang iyong napiling libro...',
+        icon: 'sync',
+        btnText: 'Sine-save...',
+        btnDisabled: true
+      },
+      locked: {
+        status: 'Nakumpirma na ang 1 Samuel. Nakakandado na ang iyong pinili.',
+        icon: 'lock',
+        btnText: 'Nakumpirma na',
+        btnDisabled: true
+      },
+      waiting: {
+        status: 'Nakumpirma na ang 1 Samuel. Naghihintay sa kalaban...',
+        icon: 'hourglass_top',
+        btnText: 'Naghihintay sa kalaban...',
+        btnDisabled: true
+      }
+    };
+
+    document.querySelectorAll('.flow-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.flow-tab').forEach(t => {
+          t.className = t === tab
+            ? 'flow-tab px-2.5 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm shrink-0'
+            : 'flow-tab px-2.5 py-1 rounded-full bg-surface-card border border-outline text-on-surface-variant font-label text-label-sm shrink-0';
+        });
+        const f = flowStates[tab.dataset.flow];
+        statusText.textContent = f.status;
+        statusIcon.textContent = f.icon;
+        confirmLabel.textContent = f.btnText;
+        confirmBtn.disabled = f.btnDisabled;
+        confirmBtn.className = f.btnDisabled
+          ? 'min-h-[52px] w-full px-gutter-lg py-3.5 rounded-md bg-surface-subtle text-on-surface-subtle border border-outline inline-flex items-center justify-center gap-gutter-sm cursor-not-allowed'
+          : 'min-h-[52px] w-full px-gutter-lg py-3.5 rounded-md bg-primary text-on-primary hover:bg-primary-dark transition-colors duration-state-change inline-flex items-center justify-center gap-gutter-sm shadow-sm';
+      });
+    });
+  </script>
+
+
+</body></html>

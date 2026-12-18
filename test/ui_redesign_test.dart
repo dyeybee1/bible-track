@@ -1,4 +1,5 @@
 import 'package:bible_track/widgets/floating_pill_nav.dart';
+import 'package:bible_track/features/battle/widgets/battle_navigation.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -162,38 +163,58 @@ void main() {
     });
   }
 
-  testWidgets('two tabs keep their state when profile opens from any header', (
-    tester,
-  ) async {
-    phone(tester, const Size(390, 844));
-    await tester.pumpWidget(app(home()));
-    await tester.pumpAndSettle();
-    final navigation = find.byType(FloatingPillNav);
-    expect(
-      tester.widget<FloatingPillNav>(navigation).destinations,
-      hasLength(3),
-    );
-    expect(
-      find.descendant(of: navigation, matching: find.text('Profile')),
-      findsNothing,
-    );
-    for (final tab in ['Mga Libro', 'Ranggo', 'Labanan']) {
-      await tester.tap(
-        find.descendant(of: navigation, matching: find.text(tab)),
+  testWidgets(
+    'three tabs keep their state when profile opens from any header',
+    (tester) async {
+      phone(tester, const Size(390, 844));
+      await tester.pumpWidget(app(home()));
+      await tester.pumpAndSettle();
+      final navigation = find.byWidgetPredicate(
+        (widget) => widget is FloatingPillNav || widget is BattleNavigation,
       );
-      await tester.pumpAndSettle();
-      final index = tester.widget<FloatingPillNav>(navigation).selectedIndex;
-      await tester.tap(find.byKey(const ValueKey('header-profile-action')));
-      await tester.pumpAndSettle();
-      expect(find.byType(ProfileScreen), findsOneWidget);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(tester.widget<FloatingPillNav>(navigation).selectedIndex, index);
-      expect(progress.chaptersReadTotal, 13);
-      expect(tester.takeException(), isNull);
-    }
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+      expect(
+        tester.widget<FloatingPillNav>(navigation).destinations,
+        hasLength(3),
+      );
+      expect(
+        find.descendant(of: navigation, matching: find.text('Profile')),
+        findsNothing,
+      );
+      for (final tab in ['Mga Libro', 'Ranggo', 'Labanan']) {
+        await tester.tap(
+          find.descendant(of: navigation, matching: find.text(tab)),
+        );
+        await tester.pumpAndSettle();
+        final index = ['Mga Libro', 'Ranggo', 'Labanan'].indexOf(tab);
+        expect(
+          tester
+              .widget<Semantics>(
+                find.byKey(ValueKey('floating-nav-item-$index')),
+              )
+              .properties
+              .selected,
+          isTrue,
+        );
+        await tester.tap(find.byKey(const ValueKey('header-profile-action')));
+        await tester.pumpAndSettle();
+        expect(find.byType(ProfileScreen), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        for (var i = 0; i < 3; i++) {
+          expect(
+            tester
+                .widget<Semantics>(find.byKey(ValueKey('floating-nav-item-$i')))
+                .properties
+                .selected,
+            i == index,
+          );
+        }
+        expect(progress.chaptersReadTotal, 13);
+        expect(tester.takeException(), isNull);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   for (final dark in [false, true]) {
     testWidgets(

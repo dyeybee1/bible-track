@@ -1,0 +1,240 @@
+<!DOCTYPE html><html lang="tl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10 · Question Feedback — Bible Track</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0D5B43',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#084532',
+        'on-primary-dark': '#FFFFFF',
+        'primary-container': '#E5F3EB',
+        'on-primary-container': '#084532',
+        'surface': '#F8F6F0',
+        'on-surface': '#15231E',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#15231E',
+        'surface-subtle': '#F1EFE8',
+        'on-surface-subtle': '#636F6A',
+        'on-surface-variant': '#68746F',
+        'outline': '#E0E7E1',
+        'outline-strong': '#C5D1C8',
+        'accent-gold': '#D4A64A',
+        'on-accent-gold': '#15231E',
+        'accent-gold-container': '#FBF5E6',
+        'on-accent-gold-container': '#6E5014',
+        'success': '#2E7D32',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F5E9',
+        'on-success-container': '#1B5E20',
+        'error': '#C94B4B',
+        'on-error': '#FFFFFF',
+        'error-container': '#FDECEC',
+        'on-error-container': '#7F2323',
+        'warning': '#E9A23B',
+        'on-warning': '#15231E',
+        'warning-container': '#FEF5E7',
+        'on-warning-container': '#734B0B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Lora"', 'sans-serif'],
+        'headline': ['"Lora"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Scoreboard -->
+    <header class="px-page-margin pt-gutter-md pb-gutter-sm flex flex-col gap-gutter-sm">
+      <div class="bg-surface-card border border-outline rounded-lg px-gutter-md py-gutter-sm shadow-sm flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">BR</div>
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Ikaw</span>
+            <span class="font-title text-title-lg text-primary tabular-nums" data-design-text-token="title-lg">3</span>
+          </div>
+        </div>
+        <span class="font-label text-label-sm text-on-surface-subtle px-2.5 py-1 rounded-full bg-surface-subtle" data-design-text-token="label-sm">Tanong 5 / 5</span>
+        <div class="flex items-center gap-gutter-sm text-right">
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Maria</span>
+            <span class="font-title text-title-lg text-on-surface tabular-nums" data-design-text-token="title-lg">1</span>
+          </div>
+          <div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">MA</div>
+        </div>
+      </div>
+
+      <!-- Feedback Variant Switcher -->
+      <div class="flex items-center gap-1.5" role="tablist" aria-label="Resulta ng sagot">
+        <button type="button" data-fb="correct" class="fb-tab px-3 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-sm" data-design-text-token="label-sm">Tama</button>
+        <button type="button" data-fb="wrong" class="fb-tab px-3 py-1.5 rounded-full bg-surface-card border border-outline text-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Mali</button>
+        <button type="button" data-fb="timeout" class="fb-tab px-3 py-1.5 rounded-full bg-surface-card border border-outline text-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Naubos ang oras</button>
+      </div>
+    </header>
+
+    <!-- Main Feedback Content -->
+    <main class="px-page-margin py-gutter-xs flex-1 flex flex-col gap-gutter-md">
+      <!-- Feedback Status Banner -->
+      <section id="fb-banner" class="rounded-xl bg-success-container border border-success/30 p-gutter-md flex items-center gap-gutter-sm text-on-success-container">
+        <span id="fb-icon" class="material-symbols-outlined text-[28px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+        <div class="flex flex-col">
+          <h1 id="fb-heading" class="font-headline text-headline-md" data-design-text-token="headline-md">Tamang sagot!</h1>
+          <span id="fb-sub" class="font-body text-body-md" data-design-text-token="body-md">+1 puntos para sa iyo</span>
+        </div>
+      </section>
+
+      <!-- Question & Answers Recap -->
+      <section class="bg-surface-card border border-outline rounded-xl p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+        <p class="font-title text-title-md text-on-surface text-pretty" data-design-text-token="title-md">
+          Anong pangalan ang ipinabigay kay Hagar sa kanyang anak?
+        </p>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <div id="opt-a" class="rounded-md bg-surface-subtle border border-outline px-gutter-md py-2.5 flex items-center justify-between">
+            <span class="font-body text-body-md text-on-surface-subtle" data-design-text-token="body-md">A. Isaac</span>
+            <span id="opt-a-icon" hidden class="material-symbols-outlined text-[20px] text-error" aria-hidden="true">cancel</span>
+          </div>
+          <div id="opt-b" class="rounded-md bg-success-container border-2 border-success px-gutter-md py-2.5 flex items-center justify-between">
+            <span class="font-title text-title-md text-on-success-container" data-design-text-token="title-md">B. Ismael</span>
+            <span class="material-symbols-outlined text-[20px] text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          </div>
+          <div class="rounded-md bg-surface-subtle border border-outline px-gutter-md py-2.5 flex items-center justify-between">
+            <span class="font-body text-body-md text-on-surface-subtle" data-design-text-token="body-md">C. Jacob</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Biblical Explanation Card -->
+      <section class="bg-surface-card border border-outline rounded-xl p-gutter-md shadow-sm flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Paliwanag</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Genesis 16:11</span>
+        </div>
+        <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+          Ipinangalan sa kanya ang Ismael dahil narinig ng Diyos ang pagdurusa ni Hagar.
+        </p>
+      </section>
+    </main>
+
+    <!-- Next Question Countdown -->
+    <footer class="px-page-margin py-gutter-md flex justify-center">
+      <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-2 rounded-full bg-surface-card border border-outline shadow-sm">
+        <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">arrow_forward</span>
+        <span class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">Susunod na yugto sa 3s...</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const fbStates = {
+      correct: {
+        bannerCls: 'rounded-xl bg-success-container border border-success/30 p-gutter-md flex items-center gap-gutter-sm text-on-success-container',
+        icon: 'check_circle',
+        heading: 'Tamang sagot!',
+        sub: '+1 puntos para sa iyo',
+        optACls: 'rounded-md bg-surface-subtle border border-outline px-gutter-md py-2.5 flex items-center justify-between',
+        optAIconHidden: true
+      },
+      wrong: {
+        bannerCls: 'rounded-xl bg-error-container border border-error/30 p-gutter-md flex items-center gap-gutter-sm text-on-error-container',
+        icon: 'cancel',
+        heading: 'Hindi tamang sagot.',
+        sub: 'Ang tamang sagot ay Ismael.',
+        optACls: 'rounded-md bg-error-container border-2 border-error px-gutter-md py-2.5 flex items-center justify-between text-on-error-container',
+        optAIconHidden: false
+      },
+      timeout: {
+        bannerCls: 'rounded-xl bg-warning-container border border-warning/40 p-gutter-md flex items-center gap-gutter-sm text-on-warning-container',
+        icon: 'timer_off',
+        heading: 'Naubos ang oras.',
+        sub: 'Walang naisumiteng sagot bago matapos ang timer.',
+        optACls: 'rounded-md bg-surface-subtle border border-outline px-gutter-md py-2.5 flex items-center justify-between',
+        optAIconHidden: true
+      }
+    };
+
+    document.querySelectorAll('.fb-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.fb-tab').forEach(t => {
+          t.className = t === tab
+            ? 'fb-tab px-3 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-sm'
+            : 'fb-tab px-3 py-1.5 rounded-full bg-surface-card border border-outline text-on-surface-variant font-label text-label-sm';
+        });
+        const f = fbStates[tab.dataset.fb];
+        document.getElementById('fb-banner').className = f.bannerCls;
+        document.getElementById('fb-icon').textContent = f.icon;
+        document.getElementById('fb-heading').textContent = f.heading;
+        document.getElementById('fb-sub').textContent = f.sub;
+        document.getElementById('opt-a').className = f.optACls;
+        document.getElementById('opt-a-icon').hidden = f.optAIconHidden;
+      });
+    });
+  </script>
+
+
+</body></html>

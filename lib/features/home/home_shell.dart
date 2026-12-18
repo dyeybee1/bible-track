@@ -11,6 +11,8 @@ import '../../settings_scope.dart';
 import '../../widgets/floating_pill_nav.dart';
 import '../books/books_screen.dart';
 import '../battle/battle_screen.dart';
+import '../battle/theme/battle_theme.dart';
+import '../battle/widgets/battle_navigation.dart';
 import '../leaderboard/leaderboard_screen.dart';
 import '../spinner/spinner_screen.dart';
 
@@ -38,6 +40,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+  bool _battleFocused = false;
   bool _hintChecked = false;
   bool _showSpinHint = false;
   Timer? _hintTimer;
@@ -109,39 +112,58 @@ class _HomeShellState extends State<HomeShell> {
                   account: widget.account,
                   cloud: widget.cloud,
                 ),
-                BattleScreen(repository: widget.battleRepository),
+                BattleScreen(
+                  repository: widget.battleRepository,
+                  isCurrent: _index == 2,
+                  navigationClearance: BattleNavigation.clearanceOf(context),
+                  onFocusChanged: (value) {
+                    if (mounted && _battleFocused != value) {
+                      setState(() => _battleFocused = value);
+                    }
+                  },
+                ),
               ],
             ),
-            if (MediaQuery.viewInsetsOf(context).bottom == 0)
+            if (MediaQuery.viewInsetsOf(context).bottom == 0 &&
+                !(_index == 2 && _battleFocused))
               Positioned(
                 left: padding.left + 16,
                 right: padding.right + 16,
-                bottom: padding.bottom + 12,
+                bottom: padding.bottom + (_index == 2 ? 16 : 12),
                 child: Center(
-                  child: FloatingPillNav(
-                    selectedIndex: _index,
-                    onDestinationSelected: (i) {
-                      _dismissSpinHint();
-                      setState(() => _index = i);
-                    },
-                    destinations: [
-                      FloatingPillDestination(
-                        icon: Icons.menu_book_outlined,
-                        selectedIcon: Icons.menu_book,
-                        label: strings.navBooks,
-                      ),
-                      FloatingPillDestination(
-                        icon: Icons.emoji_events_outlined,
-                        selectedIcon: Icons.emoji_events,
-                        label: strings.navLeaderboard,
-                      ),
-                      FloatingPillDestination(
-                        icon: Icons.sports_esports_outlined,
-                        selectedIcon: Icons.sports_esports,
-                        label: strings.navBattle,
-                      ),
-                    ],
-                  ),
+                  child: _index == 2
+                      ? BattleTheme(
+                          child: BattleNavigation(
+                            onDestinationSelected: (i) {
+                              _dismissSpinHint();
+                              setState(() => _index = i);
+                            },
+                          ),
+                        )
+                      : FloatingPillNav(
+                          selectedIndex: _index,
+                          onDestinationSelected: (i) {
+                            _dismissSpinHint();
+                            setState(() => _index = i);
+                          },
+                          destinations: [
+                            FloatingPillDestination(
+                              icon: Icons.menu_book_outlined,
+                              selectedIcon: Icons.menu_book,
+                              label: strings.navBooks,
+                            ),
+                            FloatingPillDestination(
+                              icon: Icons.emoji_events_outlined,
+                              selectedIcon: Icons.emoji_events,
+                              label: strings.navLeaderboard,
+                            ),
+                            FloatingPillDestination(
+                              icon: Icons.sports_esports_outlined,
+                              selectedIcon: Icons.sports_esports,
+                              label: strings.navBattle,
+                            ),
+                          ],
+                        ),
                 ),
               ),
           ],

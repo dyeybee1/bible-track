@@ -98,13 +98,24 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(NavigationBar), findsNothing);
+      expect(tester.widget<FloatingPillNav>(pill).destinations, hasLength(3));
       expect(tester.getSize(pill).height, 68);
-      expect(tester.getSize(pill).width, 200);
+      expect(
+        tester.getSize(pill).width,
+        FloatingPillNav.widthFor(
+          tester.widget<FloatingPillNav>(pill).destinations.length,
+        ).clamp(
+          0,
+          MediaQuery.sizeOf(tester.element(pill)).width -
+              MediaQuery.paddingOf(tester.element(pill)).horizontal -
+              32,
+        ),
+      );
       expect(find.byType(FloatingActionButton), findsNothing);
       expect(tester.getRect(pill).bottom, 640 - 24 - 12);
       expect(tester.getCenter(pill).dx, 160);
       final booksRect = tester.getRect(pill);
-      for (var i = 0; i < 2; i++) {
+      for (var i = 0; i < 3; i++) {
         expect(tester.getSize(item(i)).height, greaterThanOrEqualTo(48));
         expect(tester.getSize(item(i)).width, greaterThanOrEqualTo(48));
         expect(tester.getSize(item(i)).width, 94);
@@ -114,9 +125,11 @@ void main() {
             label: fixture.settings.strings.navTabSemantics(
               i == 0
                   ? fixture.settings.strings.navBooks
-                  : fixture.settings.strings.navLeaderboard,
+                  : i == 1
+                  ? fixture.settings.strings.navLeaderboard
+                  : fixture.settings.strings.navBattle,
               i + 1,
-              2,
+              3,
             ),
             isButton: true,
             hasSelectedState: true,
@@ -262,7 +275,17 @@ void main() {
             isFalse,
           );
           expect(tester.getSize(pill).height, greaterThan(68));
-          expect(tester.getSize(pill).width, 200);
+          expect(
+            tester.getSize(pill).width,
+            FloatingPillNav.widthFor(
+              tester.widget<FloatingPillNav>(pill).destinations.length,
+            ).clamp(
+              0,
+              MediaQuery.sizeOf(tester.element(pill)).width -
+                  MediaQuery.paddingOf(tester.element(pill)).horizontal -
+                  32,
+            ),
+          );
           expect(tester.getCenter(pill).dx, 160);
           final navMaterial = tester.widget<Material>(
             find.descendant(of: pill, matching: find.byType(Material)).first,
@@ -270,7 +293,7 @@ void main() {
           final scheme = Theme.of(tester.element(pill)).colorScheme;
           expect(navMaterial.color, scheme.surfaceContainerHigh);
           expect(navMaterial.color!.a, 1);
-          for (var i = 0; i < 2; i++) {
+          for (var i = 0; i < 3; i++) {
             final capsule = find.byKey(ValueKey('floating-nav-indicator-$i'));
             final label = find.descendant(
               of: item(i),
